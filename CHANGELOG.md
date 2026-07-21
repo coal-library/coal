@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added a fast path for BVH-BVH collision queries when `request.enable_contact = false` and `request.security_margin = 0`. Typically usefull in the context of collision checking in motion planning.
   - The triangle-triangle collision queries are now specialized and don't use the GJK+EPA solver .
 - Add GEOM_CUSTOM node type for user-defined shapes ([#822](https://github.com/coal-library/coal/pull/822))
+- Add `GEOM_CUSTOM` node type for user-defined shapes ([#822](https://github.com/coal-library/coal/pull/822))
+  - Custom shapes override `ShapeBase::computeShapeSupport()` (and `getNodeType()`) to participate in GJK/EPA queries; the default implementation delegates to the built-in support functions for built-in shapes
 
 ### Removed
 - Remove direct dependency to ([#744](https://github.com/coal-library/coal/pull/744)):
