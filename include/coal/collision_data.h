@@ -469,6 +469,10 @@ struct COAL_DLLAPI CollisionRequest : QueryRequest {
   /// @note If set to -inf, the objects tested for collision are considered
   ///       as collision free and no test is actually performed by functions
   ///       coal::collide of class coal::ComputeCollision.
+  /// @note Any other negative value is refused (std::invalid_argument) when an
+  ///       object is a BVHModel or an OcTree: their bounding-volume test is not
+  ///       conservative for a negative margin and would skip pairs that are in
+  ///       contact.
   Scalar security_margin;
 
   /// @brief Distance below which bounding volumes are broken down.
@@ -490,10 +494,6 @@ struct COAL_DLLAPI CollisionRequest : QueryRequest {
   /// leaf pair before the narrow-phase test on that pair, and skips the pair
   /// when they are disjoint (as it does for inner nodes).
   /// Defaults to false: a leaf pair goes straight to the narrow phase.
-  /// Requires security_margin >= 0: the traversal throws
-  /// std::invalid_argument otherwise, because the bounding-volume test is not
-  /// conservative for a negative margin and would skip leaf pairs that are in
-  /// contact.
   bool test_leaf_bv;
 
   /// @brief Constructor from a flag and a maximal number of contacts.

@@ -40,6 +40,7 @@
 
 #include <vector>
 
+#include "coal/BV/AABB.h"
 #include "coal/BV/OBBRSS.h"
 #include "coal/BVH/BVH_model.h"
 #include "coal/collision.h"
@@ -207,21 +208,31 @@ BOOST_AUTO_TEST_CASE(pruned_leaves_keep_the_lower_bound_invariant) {
   }
 }
 
-BOOST_AUTO_TEST_CASE(negative_margin_with_the_flag_is_refused) {
-  // For a negative margin the bounding-volume test is not conservative: it
-  // would skip leaf pairs that are in contact.
-  const BVHModel<OBBRSS> mesh = twoTriangleMesh();
+/// A negative margin is refused for a BVHModel against a shape or another
+/// BVHModel, with or without the flag: the bounding-volume test, of inner nodes
+/// and of leaves alike, is not conservative for it.
+template <typename BV>
+void checkNegativeMarginRefused() {
+  BVHModel<BV> mesh1, mesh2;
+  generateBVHModel(mesh1, Box(1, 1, 1), Transform3s());
+  generateBVHModel(mesh2, Box(1, 1, 1), Transform3s());
   const Box box(1, 1, 1);
-  for (bool recursive : {true, false}) {
-    CollisionResult r_flag, r_default;
+  for (bool leaf_bv : {false, true}) {
+    const CollisionRequest req = request(Scalar(-1e-3), 10, leaf_bv);
+    CollisionResult r_mesh, r_shape;
+    BOOST_CHECK_THROW(coal::collide(&mesh1, Transform3s(), &mesh2,
+                                    Transform3s(), req, r_mesh),
+                      std::invalid_argument);
     BOOST_CHECK_THROW(
-        countedCollide(mesh, Transform3s(), box, Transform3s(),
-                       request(Scalar(-1e-3), 10, true), r_flag, recursive),
+        coal::collide(&mesh1, Transform3s(), &box, Transform3s(), req, r_shape),
         std::invalid_argument);
-    BOOST_CHECK_NO_THROW(countedCollide(mesh, Transform3s(), box, Transform3s(),
-                                        request(Scalar(-1e-3), 10, false),
-                                        r_default, recursive));
   }
+}
+
+BOOST_AUTO_TEST_CASE(negative_margin_is_refused_for_bvh_models) {
+  checkNegativeMarginRefused<AABB>();    // BVHCollide
+  checkNegativeMarginRefused<OBB>();     // orientedMeshCollide
+  checkNegativeMarginRefused<OBBRSS>();  // orientedMeshCollide
 }
 
 BOOST_AUTO_TEST_CASE(randomized_sweep_keeps_the_contacts) {

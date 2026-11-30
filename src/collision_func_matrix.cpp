@@ -196,6 +196,11 @@ std::size_t orientedMeshCollide(const CollisionGeometry* o1,
                                 CollisionResult& result) {
   if (request.isSatisfied(result)) return result.numContacts();
 
+  if (request.security_margin < 0)
+    COAL_THROW_PRETTY(
+        "Negative security margin are not handled yet for BVHModel",
+        std::invalid_argument);
+
   OrientedMeshCollisionTraversalNode node(request);
   const BVHModel<T_BVH>* obj1 = static_cast<const BVHModel<T_BVH>*>(o1);
   const BVHModel<T_BVH>* obj2 = static_cast<const BVHModel<T_BVH>*>(o2);
@@ -214,6 +219,11 @@ std::size_t BVHCollide(const CollisionGeometry* o1, const Transform3s& tf1,
                        const CollisionRequest& request,
                        CollisionResult& result) {
   if (request.isSatisfied(result)) return result.numContacts();
+
+  if (request.security_margin < 0)
+    COAL_THROW_PRETTY(
+        "Negative security margin are not handled yet for BVHModel",
+        std::invalid_argument);
 
   // TODO(louis): each time we call collide on BVH-BVH, we:
   //   - Allocate 2 new BVHs
