@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(one_triangle_outside_the_margin_is_pruned) {
 
 BOOST_AUTO_TEST_CASE(pruned_leaves_keep_the_lower_bound_invariant) {
   // No contact: both leaves are pruned and the result's lower bound comes
-  // from their BVs. checkResultLowerBound (src/collision_node.cpp) throws or
+  // from their BVs. checkResultLowerBound (src/collision_node.h) throws or
   // asserts if it disagrees with the traversal's squared lower bound.
   const BVHModel<OBBRSS> mesh = twoTriangleMesh();
   const Box box(1, 1, 1);

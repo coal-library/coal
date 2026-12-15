@@ -152,7 +152,7 @@ class MeshCollisionTraversalNode : public BVHCollisionTraversalNode<BV> {
                    Scalar& sqrDistLowerBound) const {
     if (this->enable_statistics) this->num_bv_tests++;
     bool disjoint;
-    if (RTIsIdentity)
+    if constexpr (RTIsIdentity)
       disjoint = !this->model1->getBV(b1).overlap(
           this->model2->getBV(b2), this->request, sqrDistLowerBound);
     else {
@@ -210,7 +210,7 @@ class MeshCollisionTraversalNode : public BVHCollisionTraversalNode<BV> {
       // relative transform RT = (R1^T*R2, R1^T*(t2-t1)).
       // P1/P2/P3 stay in mesh1's local frame — zero transform cost.
       Vec3s Q1r, Q2r, Q3r;
-      if (RTIsIdentity) {
+      if constexpr (RTIsIdentity) {
         Q1r = Q1;
         Q2r = Q2;
         Q3r = Q3;
@@ -254,18 +254,17 @@ class MeshCollisionTraversalNode : public BVHCollisionTraversalNode<BV> {
     Vec3s p1, p2, normal;
     Scalar distance;
     Scalar d2;
-    {
-      d2 = RTIsIdentity ? TriangleDistance::sqrTriDistance(P1, P2, P3, Q1, Q2,
-                                                           Q3, p1, p2)
-                        : TriangleDistance::sqrTriDistance(
-                              P1, P2, P3, Q1, Q2, Q3, RT._R(), RT._T(), p1, p2);
-    }
+    if constexpr (RTIsIdentity)
+      d2 = TriangleDistance::sqrTriDistance(P1, P2, P3, Q1, Q2, Q3, p1, p2);
+    else
+      d2 = TriangleDistance::sqrTriDistance(P1, P2, P3, Q1, Q2, Q3, RT._R(),
+                                            RT._T(), p1, p2);
 
     if (d2 > 0) {
       // Triangles are separated: sqrTriDistance gives witness points in tf1's
       // local frame for the oriented case, world frame for the identity case.
       distance = sqrt(d2);
-      if (!RTIsIdentity) {
+      if constexpr (!RTIsIdentity) {
         p1 = this->tf1.transform(p1);
         p2 = this->tf1.transform(p2);
       }
@@ -275,7 +274,7 @@ class MeshCollisionTraversalNode : public BVHCollisionTraversalNode<BV> {
       if (compute_penetration) {
         // Transform vertices to world frame to compute penetration.
         Vec3s a1, b1, c1, a2, b2, c2;
-        if (RTIsIdentity) {
+        if constexpr (RTIsIdentity) {
           a1 = P1;
           b1 = P2;
           c1 = P3;
@@ -496,17 +495,17 @@ class MeshDistanceTraversalNode : public BVHDistanceTraversalNode<BV> {
   }
 
   void preprocess() {
-    if (!RTIsIdentity) preprocessOrientedNode();
+    if constexpr (!RTIsIdentity) preprocessOrientedNode();
   }
 
   void postprocess() {
-    if (!RTIsIdentity) postprocessOrientedNode();
+    if constexpr (!RTIsIdentity) postprocessOrientedNode();
   }
 
   /// @brief BV culling test in one BVTT node
   Scalar BVDistanceLowerBound(unsigned int b1, unsigned int b2) const {
     if (enable_statistics) num_bv_tests++;
-    if (RTIsIdentity)
+    if constexpr (RTIsIdentity)
       return details::DistanceTraversalBVDistanceLowerBound_impl<BV>::run(
           model1->getBV(b1), model2->getBV(b2));
     else
@@ -539,7 +538,7 @@ class MeshDistanceTraversalNode : public BVHDistanceTraversalNode<BV> {
     Vec3s P1, P2, normal;
 
     Scalar d2;
-    if (RTIsIdentity)
+    if constexpr (RTIsIdentity)
       d2 = TriangleDistance::sqrTriDistance(t11, t12, t13, t21, t22, t23, P1,
                                             P2);
     else

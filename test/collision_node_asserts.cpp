@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE(TestTriangles) {
             Eigen::AngleAxis<Scalar>(DegToRad(Scalar(j)), Vec3s::UnitY()));
         CollisionResult result;
 
-        /// assertion: src/collision_node.cpp:58
+        /// assertion: checkResultLowerBound (src/collision_node.h)
         BOOST_CHECK_NO_THROW(compute(tri2Tf, tri1Tf, request, result));
       }
     }
