@@ -55,7 +55,7 @@ namespace coal {
 /// inspiration from the code of the GJK in bullet. Since then, both GJK and EPA
 /// have been largely modified to be faster and more robust to numerical
 /// accuracy and edge cases.
-struct COAL_DLLAPI GJKSolver {
+struct GJKSolver {
  public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 

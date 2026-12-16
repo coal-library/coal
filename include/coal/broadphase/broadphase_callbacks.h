@@ -46,7 +46,7 @@ namespace coal {
 /// This class can be supersed by child classes to provide desired behaviors
 /// according to the application (e.g, only listing the potential
 /// CollisionObjects in collision).
-struct COAL_DLLAPI CollisionCallBackBase {
+struct CollisionCallBackBase {
   /// @brief Initialization of the callback before running the collision
   /// broadphase manager.
   virtual void init() {};
@@ -69,7 +69,7 @@ struct COAL_DLLAPI CollisionCallBackBase {
 /// This class can be supersed by child classes to provide desired behaviors
 /// according to the application (e.g, only listing the potential
 /// CollisionObjects in collision).
-struct COAL_DLLAPI DistanceCallBackBase {
+struct DistanceCallBackBase {
   /// @brief Initialization of the callback before running the collision
   /// broadphase manager.
   virtual void init() {};

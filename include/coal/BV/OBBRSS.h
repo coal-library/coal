@@ -51,7 +51,7 @@ struct CollisionRequest;
 
 /// @brief Class merging the OBB and RSS, can handle collision and distance
 /// simultaneously
-struct COAL_DLLAPI OBBRSS {
+struct OBBRSS {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
   /// @brief OBB member, for rotation

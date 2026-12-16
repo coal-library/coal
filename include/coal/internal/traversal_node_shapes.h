@@ -53,8 +53,7 @@ namespace coal {
 
 /// @brief Traversal node for collision between two shapes
 template <typename S1, typename S2>
-class COAL_DLLAPI ShapeCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class ShapeCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   ShapeCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -88,8 +87,7 @@ class COAL_DLLAPI ShapeCollisionTraversalNode
 
 /// @brief Traversal node for distance between two shapes
 template <typename S1, typename S2>
-class COAL_DLLAPI ShapeDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class ShapeDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   ShapeDistanceTraversalNode() : DistanceTraversalNodeBase() {
     model1 = NULL;

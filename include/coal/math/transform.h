@@ -52,7 +52,7 @@ static inline std::ostream& operator<<(std::ostream& o, const Quats& q) {
 }
 
 /// @brief Simple transform class used locally by InterpMotion
-class COAL_DLLAPI Transform3s {
+class Transform3s {
   /// @brief Matrix cache
   Matrix3s R;
 

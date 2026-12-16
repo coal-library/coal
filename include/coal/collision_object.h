@@ -219,7 +219,7 @@ class COAL_DLLAPI CollisionGeometry {
 
 /// @brief the object for collision or distance computation, contains the
 /// geometry and the transform information
-class COAL_DLLAPI CollisionObject {
+class CollisionObject {
  public:
   CollisionObject(const shared_ptr<CollisionGeometry>& cgeom_,
                   bool compute_local_aabb = true)

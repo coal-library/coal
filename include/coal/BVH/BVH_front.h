@@ -49,7 +49,7 @@ namespace coal {
 /// the traversal terminates while performing a query during a given time
 /// instance. The front list reflects the subset of a BVTT that is traversed for
 /// that particular proximity query.
-struct COAL_DLLAPI BVHFrontNode {
+struct BVHFrontNode {
   /// @brief The nodes to start in the future, i.e. the wave front of the
   /// traversal tree.
   unsigned int left, right;

@@ -73,7 +73,7 @@ COAL_DLLAPI void fit<AABB>(Vec3s* ps, unsigned int n, AABB& bv);
 /// @brief The class for the default algorithm fitting a bounding volume to a
 /// set of points
 template <typename BV>
-class COAL_DLLAPI BVFitterTpl {
+class BVFitterTpl {
  public:
   /// @brief default deconstructor
   virtual ~BVFitterTpl() {}
@@ -118,7 +118,7 @@ class COAL_DLLAPI BVFitterTpl {
 /// @brief The class for the default algorithm fitting a bounding volume to a
 /// set of points
 template <typename BV>
-class COAL_DLLAPI BVFitter : public BVFitterTpl<BV> {
+class BVFitter : public BVFitterTpl<BV> {
   typedef BVFitterTpl<BV> Base;
 
  public:

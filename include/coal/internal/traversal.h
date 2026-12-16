@@ -37,6 +37,9 @@
 #ifndef COAL_TRAVERSAL_DETAILS_TRAVERSAL_H
 #define COAL_TRAVERSAL_DETAILS_TRAVERSAL_H
 
+#include "coal/fwd.hh"
+#include "coal/data_types.h"
+
 /// @cond INTERNAL
 
 namespace coal {
@@ -45,13 +48,8 @@ enum { RelativeTransformationIsIdentity = 1 };
 
 namespace details {
 template <bool enabled>
-struct COAL_DLLAPI RelativeTransformation {
-  RelativeTransformation()
-      : R(Matrix3s::Identity()),
-        T(Vec3s::Zero()),
-        R_transpose(Matrix3s::Identity()),
-        inv_T(Vec3s::Zero()) {}
-
+struct RelativeTransformation {
+  RelativeTransformation() : R(Matrix3s::Identity()) {}
   const Matrix3s& _R() const { return R; }
   const Vec3s& _T() const { return T; }
   const Matrix3s& _RTranspose() const { return R_transpose; }
@@ -64,7 +62,7 @@ struct COAL_DLLAPI RelativeTransformation {
 };
 
 template <>
-struct COAL_DLLAPI RelativeTransformation<false> {
+struct RelativeTransformation<false> {
   static const Matrix3s& _R() {
     COAL_THROW_PRETTY("should never reach this point", std::logic_error);
   }

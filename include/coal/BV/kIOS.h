@@ -52,7 +52,7 @@ struct CollisionRequest;
 /// spheres.
 class COAL_DLLAPI kIOS {
   /// @brief One sphere in kIOS
-  struct COAL_DLLAPI kIOS_Sphere {
+  struct kIOS_Sphere {
     EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
     Vec3s o;

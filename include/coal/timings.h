@@ -48,7 +48,7 @@ inline CPUTimes operator+(CPUTimes lhs, const CPUTimes& rhs) {
 /// using the modern std::chrono library.
 ///        Importantly, this class will only have an effect for C++11 and more.
 ///
-struct COAL_DLLAPI Timer {
+struct Timer {
   typedef std::chrono::steady_clock clock_type;
   typedef clock_type::duration duration_type;
 

@@ -56,7 +56,7 @@
 namespace coal {
 
 /// @brief Contact information returned by collision
-struct COAL_DLLAPI Contact {
+struct Contact {
   /// @brief collision object 1
   const CollisionGeometry* o1;
 
@@ -247,7 +247,7 @@ struct COAL_DLLAPI Contact {
 struct QueryResult;
 
 /// @brief base class for all query requests
-struct COAL_DLLAPI QueryRequest {
+struct QueryRequest {
   // @brief Initial guess to use for the GJK algorithm
   GJKInitialGuess gjk_initial_guess;
 
@@ -394,7 +394,7 @@ struct COAL_DLLAPI QueryRequest {
 };
 
 /// @brief base class for all query results
-struct COAL_DLLAPI QueryResult {
+struct QueryResult {
   /// @brief stores the last GJK ray when relevant.
   Vec3s cached_gjk_guess;
 
@@ -787,7 +787,7 @@ struct COAL_DLLAPI CollisionResult : QueryResult {
 /// stored in a counter-clockwise fashion.
 /// @note If needed, the internal algorithms of Coal can easily be extended
 /// to compute a contact volume instead of a contact patch.
-struct COAL_DLLAPI ContactPatch {
+struct ContactPatch {
  public:
   using Polygon = std::vector<Vec2s>;
 
@@ -1053,7 +1053,7 @@ inline void constructContactPatchFrameFromContact(const Contact& contact,
 using SupportSet = ContactPatch;
 
 /// @brief Request for a contact patch computation.
-struct COAL_DLLAPI ContactPatchRequest {
+struct ContactPatchRequest {
   /// @brief Maximum number of contact patches that will be computed.
   size_t max_num_patch;
 
@@ -1179,7 +1179,7 @@ struct COAL_DLLAPI ContactPatchRequest {
 };
 
 /// @brief Result for a contact patch computation.
-struct COAL_DLLAPI ContactPatchResult {
+struct ContactPatchResult {
   using ContactPatchVector = std::vector<ContactPatch>;
   using ContactPatchRef = std::reference_wrapper<ContactPatch>;
   using ContactPatchRefVector = std::vector<ContactPatchRef>;
@@ -1544,7 +1544,7 @@ struct COAL_DLLAPI DistanceRequest : QueryRequest {
 };
 
 /// @brief distance result
-struct COAL_DLLAPI DistanceResult : QueryResult {
+struct DistanceResult : QueryResult {
  public:
   /// @brief minimum distance between two objects.
   /// If two objects are in collision and

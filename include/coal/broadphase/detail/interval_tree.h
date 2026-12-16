@@ -50,7 +50,7 @@ namespace detail {
 /// @brief Class describes the information needed when we take the
 /// right branch in searching for intervals but possibly come back
 /// and check the left branch as well.
-struct COAL_DLLAPI it_recursion_node {
+struct it_recursion_node {
  public:
   IntervalTreeNode* start_node;
 

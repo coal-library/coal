@@ -108,7 +108,6 @@ set(
   collision_utility.cpp
   mesh_loader/assimp.cpp
   mesh_loader/loader.cpp
-  hfield.cpp
   serialization/serialization.cpp
 )
 

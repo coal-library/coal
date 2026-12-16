@@ -86,7 +86,7 @@ class COAL_DLLAPI CachedMeshLoader : public MeshLoader {
 
     bool operator<(const CachedMeshLoader::Key& b) const;
   };
-  struct COAL_DLLAPI Value {
+  struct Value {
     BVHModelPtr_t model;
     std::time_t mtime;
   };
