@@ -239,8 +239,6 @@ set(
   include/coal/broadphase/broadphase_SaP.h
   include/coal/broadphase/broadphase_bruteforce.h
   include/coal/broadphase/broadphase_collision_manager.h
-  include/coal/broadphase/broadphase_continuous_collision_manager-inl.h
-  include/coal/broadphase/broadphase_continuous_collision_manager.h
   include/coal/broadphase/broadphase_dynamic_AABB_tree-inl.h
   include/coal/broadphase/broadphase_dynamic_AABB_tree.h
   include/coal/broadphase/broadphase_dynamic_AABB_tree_array-inl.h
@@ -375,8 +373,6 @@ if(
     include/hpp/fcl/broadphase/broadphase_bruteforce.h
     include/hpp/fcl/broadphase/broadphase_callbacks.h
     include/hpp/fcl/broadphase/broadphase_collision_manager.h
-    include/hpp/fcl/broadphase/broadphase_continuous_collision_manager.h
-    include/hpp/fcl/broadphase/broadphase_continuous_collision_manager-inl.h
     include/hpp/fcl/broadphase/broadphase_dynamic_AABB_tree_array.h
     include/hpp/fcl/broadphase/broadphase_dynamic_AABB_tree_array-inl.h
     include/hpp/fcl/broadphase/broadphase_dynamic_AABB_tree.h
