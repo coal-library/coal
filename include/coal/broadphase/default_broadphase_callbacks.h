@@ -42,11 +42,6 @@
 #include "coal/broadphase/broadphase_callbacks.h"
 #include "coal/collision.h"
 #include "coal/distance.h"
-// #include "coal/narrowphase/continuous_collision.h"
-// #include "coal/narrowphase/continuous_collision_request.h"
-// #include "coal/narrowphase/continuous_collision_result.h"
-// #include "coal/narrowphase/distance_request.h"
-// #include "coal/narrowphase/distance_result.h"
 
 namespace coal {
 
@@ -116,55 +111,6 @@ struct DistanceData {
 /// @tparam S   The scalar type with which the computation will be performed.
 bool defaultCollisionFunction(CollisionObject* o1, CollisionObject* o2,
                               void* data);
-
-/// @brief Collision data for use with the DefaultContinuousCollisionFunction.
-/// It stores the collision request and the result given by the collision
-/// algorithm (and stores the conclusion of whether further evaluation of the
-/// broadphase collision manager has been deemed unnecessary).
-// struct DefaultContinuousCollisionData {
-//   ContinuousCollisionRequest request;
-//   ContinuousCollisionResult result;
-//
-//   /// If `true`, requests that the broadphase evaluation stop.
-//   bool done{false};
-// };
-
-/// @brief Provides a simple callback for the continuous collision query in the
-/// BroadPhaseCollisionManager. It assumes the `data` parameter is non-null and
-/// points to an instance of DefaultContinuousCollisionData. It simply invokes
-/// the `collide()` method on the culled pair of geometries and stores the
-/// results in the data's ContinuousCollisionResult instance.
-///
-/// This callback will never cause the broadphase evaluation to terminate early.
-/// However, if the `done` member of the DefaultContinuousCollisionData is set
-/// to true, this method will simply return without doing any computation.
-///
-/// For a given instance of DefaultContinuousCollisionData, if broadphase
-/// evaluation has already terminated (i.e.,
-/// DefaultContinuousCollisionFunction() returned `true`), subsequent
-/// invocations with the same instance of CollisionData will return
-/// immediately, requesting termination of broadphase evaluation (i.e., return
-/// `true`).
-///
-/// @param o1   The first object in the culled pair.
-/// @param o2   The second object in the culled pair.
-/// @param data A non-null pointer to a CollisionData instance.
-/// @return True if the broadphase evaluation should stop.
-/// @tparam S   The scalar type with which the computation will be performed.
-// bool DefaultContinuousCollisionFunction(ContinuousCollisionObject* o1,
-//                                         ContinuousCollisionObject* o2,
-//                                         void* data) {
-//   assert(data != nullptr);
-//   auto* cdata = static_cast<DefaultContinuousCollisionData*>(data);
-//
-//   if (cdata->done) return true;
-//
-//   const ContinuousCollisionRequest& request = cdata->request;
-//   ContinuousCollisionResult& result = cdata->result;
-//   collide(o1, o2, request, result);
-//
-//   return cdata->done;
-// }
 
 /// @brief Provides a simple callback for the distance query in the
 /// BroadPhaseCollisionManager. It assumes the `data` parameter is non-null and
