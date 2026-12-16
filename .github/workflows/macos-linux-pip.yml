@@ -31,15 +31,28 @@ env:
 
 jobs:
   coal-pip:
-    name: "CI on ${{ matrix.os }} / py ${{ matrix.python-version }} with pip"
+    name: "CI on ${{ matrix.os }} ${{ matrix.container }} / py ${{ matrix.python-version }} with pip"
     runs-on: "${{ matrix.os }}-latest"
+    # empty string -> no container (macOS)
+    container: ${{ matrix.container }}
 
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu", "macos"]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        os: ["ubuntu-latest", "macos-latest"]
+        include:
+          - os: ubuntu-latest
+            container: ubuntu:26.04
+
     steps:
+      - name: Install base image prerequisites
+        if: matrix.container != ''
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git tar xz-utils build-essential cmake pkg-config
       - uses: actions/checkout@v7
         with:
           submodules: 'true'
