@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - This is not an API break since this header was broken and all continuous collision management is not implemented in coal
 
 ### Fixed
+- GJK stops when the support function returns a vertex already in the simplex, instead of adding it a second time. With `NesterovAcceleration` and the `DualityGap`/`Relative` criterion, a convex hull half a metre from a small cylinder made GJK add a repeated vertex, project the origin onto a degenerate tetrahedron and continue with a NaN ray until it ran out of iterations: `collide` and `distance` reported a distance of 0 with NaN witness points, depending on the order of the shapes.
 - Fix vertex index offsets in MeshLoader for scene nodes containing multiple meshes ([#910](https://github.com/coal-library/coal/pull/910))
 - Fix contacts made of GJK's early-stop placeholders (normal at `DBL_MAX`, point at infinity) when GJK early-stopped at a distance between `security_margin` and `security_margin + collision_distance_threshold`: GJK now early-stops only above the latter ([#915](https://github.com/coal-library/coal/pull/915))
 - Collision between two `BVHModel`s now throws `std::invalid_argument` for a negative `security_margin`, as `BVHModel`/shape already did: the OBB bounding-volume test is not conservative for it, so it missed contacts, and in Debug it failed the extent assert of `obbDisjointAndLowerBoundDistance` on nodes thinner than the margin ([#921](https://github.com/coal-library/coal/pull/921))
