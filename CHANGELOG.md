@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Boost::chrono
   - Boost::date_time
   - Boost::thread
+- Remove `coal/broadphase/broadphase_continuous_collision_manager.h` ([#933](https://github.com/coal-library/coal/pull/933)):
+  - This is not an API break since this header was broken and all continuous collision management is not implemented in coal
 
 ### Fixed
 - Fix vertex index offsets in MeshLoader for scene nodes containing multiple meshes ([#910](https://github.com/coal-library/coal/pull/910))
