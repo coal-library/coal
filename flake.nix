@@ -55,11 +55,6 @@
                   cmakeFlags = super.cmakeFlags ++ [
                     "-DCOAL_PYTHON_NANOBIND=ON"
                   ];
-                  postPatch = ''
-                    substituteInPlace python-nb/CMakeLists.txt --replace-fail \
-                      "$""{Python_SITELIB}" \
-                      "${python-final.python.sitePackages}"
-                  '';
                   propagatedBuildInputs = super.propagatedBuildInputs ++ [
                     python-final.nanobind
                     python-final.nanoeigenpy
