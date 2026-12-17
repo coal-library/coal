@@ -45,7 +45,7 @@ namespace coal {
 
 namespace detail {
 
-class COAL_DLLAPI IntervalTree;
+class IntervalTree;
 
 /// @brief The node for interval tree
 class COAL_DLLAPI IntervalTreeNode {

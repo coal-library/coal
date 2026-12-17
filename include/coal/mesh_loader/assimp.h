@@ -52,7 +52,7 @@ namespace coal {
 
 namespace internal {
 
-struct COAL_DLLAPI TriangleAndVertices {
+struct TriangleAndVertices {
   std::vector<coal::Vec3s> vertices_;
   std::vector<coal::Triangle32> triangles_;
 };

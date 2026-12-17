@@ -51,7 +51,7 @@ namespace details {
 ///
 /// @note The computations are performed in the frame of the first shape.
 struct COAL_DLLAPI GJK {
-  struct COAL_DLLAPI SimplexV {
+  struct SimplexV {
     /// @brief support vector for shape 0 and 1.
     Vec3ps w0, w1;
     /// @brief support vector (i.e., the furthest point on the shape along the
@@ -68,7 +68,7 @@ struct COAL_DLLAPI GJK {
   /// Since GJK does not need any more storage, it reuses these vertices
   /// throughout the algorithm by using multiple instance of this `Simplex`
   /// class.
-  struct COAL_DLLAPI Simplex {
+  struct Simplex {
     /// @brief simplex vertex
     SimplexV* vertex[4];
     /// @brief size of simplex (number of vertices)
@@ -260,7 +260,7 @@ struct COAL_DLLAPI GJK {
 /// @brief class for EPA algorithm
 struct COAL_DLLAPI EPA {
   typedef GJK::SimplexV SimplexVertex;
-  struct COAL_DLLAPI SimplexFace {
+  struct SimplexFace {
     Vec3ps n;
     SolverScalar d;
     bool ignore;          // If the origin does not project inside the face, we
@@ -281,7 +281,7 @@ struct COAL_DLLAPI EPA {
   /// @brief The simplex list of EPA is a linked list of faces.
   /// Note: EPA's linked list does **not** own any memory.
   /// The memory it refers to is contiguous and owned by a std::vector.
-  struct COAL_DLLAPI SimplexFaceList {
+  struct SimplexFaceList {
     SimplexFace* root;
     size_t count;
     SimplexFaceList() : root(nullptr), count(0) {}
@@ -321,7 +321,7 @@ struct COAL_DLLAPI EPA {
     fb->adjacent_faces[eb] = fa;
   }
 
-  struct COAL_DLLAPI SimplexHorizon {
+  struct SimplexHorizon {
     SimplexFace* current_face;  // current face in the horizon
     SimplexFace* first_face;    // first face in the horizon
     size_t num_faces;           // number of faces in the horizon

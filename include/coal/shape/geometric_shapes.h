@@ -56,7 +56,7 @@ class Qhull;
 namespace coal {
 
 /// @brief Base class for all basic geometric shapes
-class COAL_DLLAPI ShapeBase : public CollisionGeometry {
+class ShapeBase : public CollisionGeometry {
  public:
   ShapeBase() {}
 

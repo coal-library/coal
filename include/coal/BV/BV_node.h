@@ -48,7 +48,7 @@ namespace coal {
 /// @{
 
 /// @brief BVNodeBase encodes the tree structure for BVH
-struct COAL_DLLAPI BVNodeBase {
+struct BVNodeBase {
   /// @brief An index for first child node or primitive
   /// If the value is positive, it is the index of the first child bv node
   /// If the value is negative, it is -(primitive index + 1)
@@ -104,7 +104,7 @@ struct COAL_DLLAPI BVNodeBase {
 /// structure providing in BVNodeBase and also the geometry data provided in BV
 /// template parameter.
 template <typename BV>
-struct COAL_DLLAPI BVNode : public BVNodeBase {
+struct BVNode : public BVNodeBase {
   typedef BVNodeBase Base;
 
   /// @brief bounding volume storing the geometry

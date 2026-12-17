@@ -228,7 +228,7 @@ std::size_t ShapeShapeCollide(const CollisionGeometry* o1,
       const GJKSolver* nsolver, const bool compute_signed_distance, Vec3s& p1, \
       Vec3s& p2, Vec3s& normal);                                               \
   template <>                                                                  \
-  inline COAL_DLLAPI Scalar ShapeShapeDistance<T1, T2>(                        \
+  inline Scalar ShapeShapeDistance<T1, T2>(                                    \
       const CollisionGeometry* o1, const Transform3s& tf1,                     \
       const CollisionGeometry* o2, const Transform3s& tf2,                     \
       const GJKSolver* nsolver, const DistanceRequest& request,                \
@@ -245,7 +245,7 @@ std::size_t ShapeShapeCollide(const CollisionGeometry* o1,
     return distance;                                                           \
   }                                                                            \
   template <>                                                                  \
-  inline COAL_DLLAPI Scalar ShapeShapeDistance<T2, T1>(                        \
+  inline Scalar ShapeShapeDistance<T2, T1>(                                    \
       const CollisionGeometry* o1, const Transform3s& tf1,                     \
       const CollisionGeometry* o2, const Transform3s& tf2,                     \
       const GJKSolver* nsolver, const DistanceRequest& request,                \
@@ -270,7 +270,7 @@ std::size_t ShapeShapeCollide(const CollisionGeometry* o1,
       const GJKSolver* nsolver, const bool compute_signed_distance, Vec3s& p1, \
       Vec3s& p2, Vec3s& normal);                                               \
   template <>                                                                  \
-  inline COAL_DLLAPI Scalar ShapeShapeDistance<T, T>(                          \
+  inline Scalar ShapeShapeDistance<T, T>(                                      \
       const CollisionGeometry* o1, const Transform3s& tf1,                     \
       const CollisionGeometry* o2, const Transform3s& tf2,                     \
       const GJKSolver* nsolver, const DistanceRequest& request,                \

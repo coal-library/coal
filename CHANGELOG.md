@@ -29,6 +29,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Added the `COAL_EQUAL_OPERATOR_CHECK` macro. This macro can be overridden at compile time, extremely practial for debugging serialization for example. ([#859](https://github.com/coal-library/coal/pull/859))
 - Added a specialized, exact capsule-box distance replacing GJK/EPA for this pair (about 10x faster) ([#905](https://github.com/coal-library/coal/pull/905)).
 - Closed-form `computeBV<RSS, S>` and `computeBV<OBBRSS, S>` for `Box`, `Sphere`, `Capsule` and `Cylinder`, instead of fitting the shape bounding vertices at each mesh–shape collision ([#909](https://github.com/coal-library/coal/pull/909))
+- Improve performances ([#858](https://github.com/coal-library/coal/pull/858)):
+  - Added a fast path for BVH-BVH collision queries when `request.enable_contact = false` and `request.security_margin = 0`. Typically usefull in the context of collision checking in motion planning.
+  - The triangle-triangle collision queries are now specialized and don't use the GJK+EPA solver .
 
 ### Removed
 - Remove direct dependency to ([#744](https://github.com/coal-library/coal/pull/744)):
@@ -73,6 +76,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Fix compiler warnings emitted by public headers (deprecated fields in `GJKSolver` and `CollisionRequest`, `-Wdeprecated-copy`, `-Wsign-conversion` in the broadphase hierarchy trees)
   - Add a copy assignment operator to `details::EPA`, consistent with its copy constructor: the implicit one left the polytope pointing into the faces of the copied EPA
 - Improve performance of `DynamicAABBTreeCollisionManager` ([#914](https://github.com/coal-library/coal/pull/914))
+- Fix dllexport/dllimport definition in inlined code ([#858](https://github.com/coal-library/coal/pull/858))
 
 ### Changed
 - Float precision ([#665](https://github.com/coal-library/coal/pull/665))

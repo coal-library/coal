@@ -50,7 +50,7 @@ namespace coal {
 /// @addtogroup Construction_Of_HeightField
 /// @{
 
-struct COAL_DLLAPI HFNodeBase {
+struct HFNodeBase {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
   enum class FaceOrientation {
@@ -130,7 +130,7 @@ inline int operator&(int a, HFNodeBase::FaceOrientation b) {
 }
 
 template <typename BV>
-struct COAL_DLLAPI HFNode : public HFNodeBase {
+struct HFNode : public HFNodeBase {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
   typedef HFNodeBase Base;
@@ -206,7 +206,7 @@ struct UpdateBoundingVolume<AABB> {
 /// The height field is centered at the origin and the corners of the geometry
 /// correspond to the following coordinates [± x_dim/2; ± y_dim/2].
 template <typename BV>
-class COAL_DLLAPI HeightField : public CollisionGeometry {
+class HeightField : public CollisionGeometry {
  public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
@@ -528,29 +528,46 @@ class COAL_DLLAPI HeightField : public CollisionGeometry {
 
 /// @brief Specialization of getNodeType() for HeightField with different BV
 /// types
-template <>
-NODE_TYPE HeightField<AABB>::getNodeType() const;
 
 template <>
-NODE_TYPE HeightField<OBB>::getNodeType() const;
+inline NODE_TYPE HeightField<AABB>::getNodeType() const {
+  return HF_AABB;
+}
 
 template <>
-NODE_TYPE HeightField<RSS>::getNodeType() const;
+inline NODE_TYPE HeightField<OBB>::getNodeType() const {
+  return BV_UNKNOWN;  // HF_OBB;
+}
 
 template <>
-NODE_TYPE HeightField<kIOS>::getNodeType() const;
+inline NODE_TYPE HeightField<RSS>::getNodeType() const {
+  return BV_UNKNOWN;  // HF_RSS;
+}
 
 template <>
-NODE_TYPE HeightField<OBBRSS>::getNodeType() const;
+inline NODE_TYPE HeightField<kIOS>::getNodeType() const {
+  return BV_UNKNOWN;  // BV_kIOS;
+}
 
 template <>
-NODE_TYPE HeightField<KDOP<16>>::getNodeType() const;
+inline NODE_TYPE HeightField<OBBRSS>::getNodeType() const {
+  return HF_OBBRSS;
+}
 
 template <>
-NODE_TYPE HeightField<KDOP<18>>::getNodeType() const;
+inline NODE_TYPE HeightField<KDOP<16>>::getNodeType() const {
+  return BV_UNKNOWN;  // BV_KDOP16;
+}
 
 template <>
-NODE_TYPE HeightField<KDOP<24>>::getNodeType() const;
+inline NODE_TYPE HeightField<KDOP<18>>::getNodeType() const {
+  return BV_UNKNOWN;  // BV_KDOP18;
+}
+
+template <>
+inline NODE_TYPE HeightField<KDOP<24>>::getNodeType() const {
+  return BV_UNKNOWN;  // BV_KDOP24;
+}
 
 /// @}
 

@@ -54,7 +54,7 @@
 namespace coal {
 
 /// @brief Algorithms for collision related with octree
-class COAL_DLLAPI OcTreeSolver {
+class OcTreeSolver {
  private:
   const GJKSolver* solver;
 
@@ -1020,8 +1020,7 @@ class COAL_DLLAPI OcTreeSolver {
 /// @{
 
 /// @brief Traversal node for octree collision
-class COAL_DLLAPI OcTreeCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class OcTreeCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   OcTreeCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -1049,8 +1048,7 @@ class COAL_DLLAPI OcTreeCollisionTraversalNode
 
 /// @brief Traversal node for shape-octree collision
 template <typename S>
-class COAL_DLLAPI ShapeOcTreeCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class ShapeOcTreeCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   ShapeOcTreeCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -1080,8 +1078,7 @@ class COAL_DLLAPI ShapeOcTreeCollisionTraversalNode
 /// @brief Traversal node for octree-shape collision
 
 template <typename S>
-class COAL_DLLAPI OcTreeShapeCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class OcTreeShapeCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   OcTreeShapeCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -1112,8 +1109,7 @@ class COAL_DLLAPI OcTreeShapeCollisionTraversalNode
 
 /// @brief Traversal node for mesh-octree collision
 template <typename BV>
-class COAL_DLLAPI MeshOcTreeCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class MeshOcTreeCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   MeshOcTreeCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -1142,8 +1138,7 @@ class COAL_DLLAPI MeshOcTreeCollisionTraversalNode
 
 /// @brief Traversal node for octree-mesh collision
 template <typename BV>
-class COAL_DLLAPI OcTreeMeshCollisionTraversalNode
-    : public CollisionTraversalNodeBase {
+class OcTreeMeshCollisionTraversalNode : public CollisionTraversalNodeBase {
  public:
   OcTreeMeshCollisionTraversalNode(const CollisionRequest& request)
       : CollisionTraversalNodeBase(request) {
@@ -1172,7 +1167,7 @@ class COAL_DLLAPI OcTreeMeshCollisionTraversalNode
 
 /// @brief Traversal node for octree-height-field collision
 template <typename BV>
-class COAL_DLLAPI OcTreeHeightFieldCollisionTraversalNode
+class OcTreeHeightFieldCollisionTraversalNode
     : public CollisionTraversalNodeBase {
  public:
   OcTreeHeightFieldCollisionTraversalNode(const CollisionRequest& request)
@@ -1201,7 +1196,7 @@ class COAL_DLLAPI OcTreeHeightFieldCollisionTraversalNode
 
 /// @brief Traversal node for octree-height-field collision
 template <typename BV>
-class COAL_DLLAPI HeightFieldOcTreeCollisionTraversalNode
+class HeightFieldOcTreeCollisionTraversalNode
     : public CollisionTraversalNodeBase {
  public:
   HeightFieldOcTreeCollisionTraversalNode(const CollisionRequest& request)
@@ -1234,8 +1229,7 @@ class COAL_DLLAPI HeightFieldOcTreeCollisionTraversalNode
 /// @{
 
 /// @brief Traversal node for octree distance
-class COAL_DLLAPI OcTreeDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class OcTreeDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   OcTreeDistanceTraversalNode() {
     model1 = NULL;
@@ -1260,8 +1254,7 @@ class COAL_DLLAPI OcTreeDistanceTraversalNode
 
 /// @brief Traversal node for shape-octree distance
 template <typename Shape>
-class COAL_DLLAPI ShapeOcTreeDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class ShapeOcTreeDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   ShapeOcTreeDistanceTraversalNode() {
     model1 = NULL;
@@ -1284,8 +1277,7 @@ class COAL_DLLAPI ShapeOcTreeDistanceTraversalNode
 
 /// @brief Traversal node for octree-shape distance
 template <typename Shape>
-class COAL_DLLAPI OcTreeShapeDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class OcTreeShapeDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   OcTreeShapeDistanceTraversalNode() {
     model1 = NULL;
@@ -1308,8 +1300,7 @@ class COAL_DLLAPI OcTreeShapeDistanceTraversalNode
 
 /// @brief Traversal node for mesh-octree distance
 template <typename BV>
-class COAL_DLLAPI MeshOcTreeDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class MeshOcTreeDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   MeshOcTreeDistanceTraversalNode() {
     model1 = NULL;
@@ -1332,8 +1323,7 @@ class COAL_DLLAPI MeshOcTreeDistanceTraversalNode
 
 /// @brief Traversal node for octree-mesh distance
 template <typename BV>
-class COAL_DLLAPI OcTreeMeshDistanceTraversalNode
-    : public DistanceTraversalNodeBase {
+class OcTreeMeshDistanceTraversalNode : public DistanceTraversalNodeBase {
  public:
   OcTreeMeshDistanceTraversalNode() {
     model1 = NULL;
