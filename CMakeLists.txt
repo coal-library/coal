@@ -116,7 +116,7 @@ if(COAL_BUILD_WITH_TRACY)
 endif()
 
 if(COAL_BUILD_WITH_OCTOMAP)
-  jrl_find_package(octomap 1.8.0 CONFIG REQUIRED EXPECTED_TARGETS octomap)
+  jrl_find_package(octomap CONFIG REQUIRED EXPECTED_TARGETS octomap)
 endif()
 
 if(COAL_HAS_QHULL)
@@ -129,7 +129,7 @@ endif()
 
 if(BUILD_PYTHON_INTERFACE AND COAL_PYTHON_NANOBIND)
   jrl_find_python(3.10 REQUIRED COMPONENTS Interpreter Development.Module)
-  jrl_find_nanobind(2.5.0 CONFIG REQUIRED)
+  jrl_find_nanobind(CONFIG REQUIRED)
   jrl_find_package(nanoeigenpy CONFIG REQUIRED)
 endif()
 
