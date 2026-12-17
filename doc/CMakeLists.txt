@@ -1,8 +1,8 @@
 # Doxygen configuration.
 #
 # Here are only the options that differ from the Doxygen defaults, or from what
-# doxygen_add_docs() already presets. Defaults are kept
-# aligned with jrl-cmakemodules/doxygen.cmake (v1).
+# doxygen_add_docs() already presets. Defaults are kept aligned with
+# jrl-cmakemodules/doxygen.cmake (v1).
 
 # Project related configuration options
 # The autodoc parser rebuilds "coal/<...>.h" from paths relative to the project root
@@ -24,7 +24,12 @@ set(DOXYGEN_WARN_IF_UNDOCUMENTED NO)
 set(DOXYGEN_WARN_LOGFILE doxygen.log)
 
 # Configuration options related to the input files
-set(DOXYGEN_FILE_PATTERNS *.h *.hh *.hxx)
+set(
+  DOXYGEN_FILE_PATTERNS
+  *.h
+  *.hh
+  *.hxx
+)
 set(DOXYGEN_IMAGE_PATH ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/images)
 
 # Exclude the hpp/fcl compatibility headers
@@ -46,11 +51,12 @@ endif()
 set(DOXYGEN_SOURCE_BROWSER YES)
 
 # Configuration options related to the HTML output
-set(DOXYGEN_HTML_OUTPUT doxygen-html)
 set(DOXYGEN_GENERATE_TREEVIEW YES)
-set(DOXYGEN_USE_MATHJAX YES)
-set(DOXYGEN_MATHJAX_VERSION MathJax_3)
-set(DOXYGEN_MATHJAX_FORMAT SVG)
+if(COAL_DOXYGEN_USE_MATHJAX)
+  set(DOXYGEN_USE_MATHJAX YES)
+  set(DOXYGEN_MATHJAX_VERSION MathJax_3)
+  set(DOXYGEN_MATHJAX_FORMAT SVG)
+endif()
 
 # Configuration options related to the XML output
 # The XML output is parsed by doxygen_xml_parser.py (ENABLE_PYTHON_DOXYGEN_AUTODOC)
@@ -69,6 +75,9 @@ set(
 # Configuration options related to the dot tool
 set(DOXYGEN_DOTFILE_DIRS ${CMAKE_CURRENT_SOURCE_DIR})
 set(DOXYGEN_DOT_IMAGE_FORMAT SVG)
+
+# Output dir
+set(DOXYGEN_HTML_OUTPUT html)
 
 # Configure Doxygen
 # src/ is documented as well: ENABLE_PYTHON_DOXYGEN_AUTODOC picks up the

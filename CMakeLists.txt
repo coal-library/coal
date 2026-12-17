@@ -33,7 +33,6 @@ jrl_option(
 )
 
 jrl_option(BUILD_DOCUMENTATION "Build the Doxygen documentation" OFF)
-
 jrl_option(
   INSTALL_DOCUMENTATION
   "Install the Doxygen documentation"
@@ -41,6 +40,7 @@ jrl_option(
   CONDITION BUILD_DOCUMENTATION
   FALLBACK OFF
 )
+jrl_option(COAL_DOXYGEN_USE_MATHJAX "Avoid latex at build time" OFF)
 
 # Not supported by the nanobind bindings
 jrl_option(
