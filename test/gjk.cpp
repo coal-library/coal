@@ -39,7 +39,9 @@
 #include <boost/test/included/unit_test.hpp>
 
 #include <Eigen/Geometry>
+#include "coal/distance.h"
 #include "coal/narrowphase/narrowphase.h"
+#include "coal/shape/convex.h"
 #include "coal/shape/geometric_shapes.h"
 #include "coal/internal/tools.h"
 #include "coal/internal/shape_shape_func.h"
@@ -552,4 +554,74 @@ BOOST_AUTO_TEST_CASE(epa_copy) {
   BOOST_CHECK_EQUAL(epa.status, status);
   BOOST_CHECK_EQUAL(epa.depth, depth);
   BOOST_CHECK_EQUAL(epa.getNumFaces(), num_faces);
+}
+
+BOOST_AUTO_TEST_CASE(repeated_support_point) {
+  using namespace coal;
+  // Three vertices of a convex hull 0.516 apart from a small cylinder. Once
+  // Nesterov acceleration hands over to the classic GJK, the support function
+  // returns a vertex already in the simplex. The duality gap at that point
+  // (about 2e-12) is above what the relative criterion asks for (tolerance^2 =
+  // 1e-12), so the vertex used to be added a second time: the tetrahedron was
+  // degenerate, its projection gave a NaN ray, and GJK ran out of iterations.
+  std::shared_ptr<std::vector<Vec3s>> points(new std::vector<Vec3s>{
+      Vec3s(Scalar(0.071612167673166499), Scalar(-0.098815775128517566),
+            Scalar(0.028276658370454941)),
+      Vec3s(Scalar(0.075209718813117624), Scalar(-0.094144943961545463),
+            Scalar(0.02320984675065442)),
+      Vec3s(Scalar(0.075513737219310678), Scalar(-0.093835275596884329),
+            Scalar(0.022416558062705844))});
+  std::shared_ptr<std::vector<Triangle32>> triangles(
+      new std::vector<Triangle32>{Triangle32(0, 1, 2)});
+  const Convex<Triangle32> convex(points, 3, triangles, 1);
+  const Cylinder cylinder(Scalar(0.0006), Scalar(0.0013262397348616796));
+  Matrix3s R;
+  R << Scalar(-0.085356967483832813), Scalar(-0.98247349064573508),
+      Scalar(-0.16571067642233836), Scalar(-0.26308991606633853),
+      Scalar(0.18263961727635336), Scalar(-0.94732595565906164),
+      Scalar(0.96098797295604643), Scalar(-0.037264062842532072),
+      Scalar(-0.27406843206450637);
+  const Transform3s tf0 = Transform3s::Identity();
+  const Transform3s tf1(
+      R, Vec3s(Scalar(0.55819949706529115), Scalar(-0.21848451122505469),
+               Scalar(0.15957978001308581)));
+  const Vec3ps guess(-0.55260999327038263, 0.21698201969129843,
+                     -0.20886628335786006);
+
+  details::MinkowskiDiff shape;
+  shape.set<details::SupportOptions::NoSweptSphere>(&convex, &cylinder, tf0,
+                                                    tf1);
+
+  // The distance GJK finds with the shapes in the other order.
+  const SolverScalar expected_distance = 0.5164454706528;
+  const SolverScalar tolerance = 1e-6;
+
+  // Classic GJK with its default convergence criterion is not affected.
+  details::GJK reference(128, tolerance);
+  BOOST_CHECK_EQUAL(reference.evaluate(shape, guess),
+                    details::GJK::NoCollision);
+  BOOST_CHECK_SMALL(reference.distance - expected_distance, tolerance);
+
+  details::GJK gjk(128, tolerance);
+  gjk.gjk_variant = GJKVariant::NesterovAcceleration;
+  gjk.convergence_criterion = GJKConvergenceCriterion::DualityGap;
+  gjk.convergence_criterion_type = GJKConvergenceCriterionType::Relative;
+  BOOST_CHECK_EQUAL(gjk.evaluate(shape, guess), details::GJK::NoCollision);
+  BOOST_CHECK(gjk.ray.allFinite());
+  BOOST_CHECK_SMALL(gjk.distance - expected_distance, tolerance);
+
+  // The same pair through coal::distance, seeded with the same guess.
+  DistanceRequest request;
+  request.gjk_variant = GJKVariant::NesterovAcceleration;
+  request.gjk_convergence_criterion = GJKConvergenceCriterion::DualityGap;
+  request.gjk_convergence_criterion_type =
+      GJKConvergenceCriterionType::Relative;
+  request.gjk_initial_guess = GJKInitialGuess::CachedGuess;
+  request.cached_gjk_guess = guess.cast<Scalar>();
+  DistanceResult result;
+  distance(&convex, tf0, &cylinder, tf1, request, result);
+  BOOST_CHECK_SMALL(result.min_distance - Scalar(expected_distance),
+                    Scalar(tolerance));
+  BOOST_CHECK(result.nearest_points[0].allFinite());
+  BOOST_CHECK(result.nearest_points[1].allFinite());
 }

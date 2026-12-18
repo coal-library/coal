@@ -176,6 +176,15 @@ void inflate(const MinkowskiDiff& shape, const Vec3ps& normal, Vec3ps& w0,
   if (inflate[1]) w1 -= I[1] * normal;
 }
 
+/// @brief Whether w is one of the vertices of the simplex, other than the
+/// last one, which is w itself.
+inline bool isVertexOfSimplex(const Vec3ps& w, const GJK::Simplex& simplex) {
+  for (GJK::vertex_id_t i = 0; i + 1 < simplex.rank; ++i) {
+    if (simplex.vertex[i]->w == w) return true;
+  }
+  return false;
+}
+
 }  // namespace details
 
 void GJK::getWitnessPointsAndNormal(const MinkowskiDiff& shape, Vec3ps& w0,
@@ -287,8 +296,6 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
     // see below, ray points away from origin
     appendVertex(curr_simplex, -dir, support_hint);
 
-    // check removed (by ?): when the new support point is close to previous
-    // support points, stop (as the new simplex is degenerated)
     w = curr_simplex.vertex[curr_simplex.rank - 1]->w;
 
     // check B: no collision if omega > 0
@@ -313,7 +320,12 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
     // check C: when the new support point is close to the sub-simplex where the
     // ray point lies, stop (as the new simplex again is degenerated)
     bool cv_check_passed = checkConvergence(w, rl, alpha, omega);
-    if (iterations > 0 && cv_check_passed) {
+    // A support point that is already a vertex of the simplex cannot bring the
+    // ray closer to the origin, whatever the criterion above concluded from
+    // rounding errors: GJK has converged. Adding it again would make the
+    // simplex degenerate and its projection undefined.
+    if (iterations > 0 &&
+        (cv_check_passed || details::isVertexOfSimplex(w, curr_simplex))) {
       if (iterations > 0) removeVertex(simplices[current]);
       if (current_gjk_variant != DefaultGJK) {
         current_gjk_variant = DefaultGJK;  // move back to classic GJK
