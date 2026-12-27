@@ -60,6 +60,9 @@
 
 #include <iostream>
 #include <iomanip>
+#include <memory>
+#include <set>
+#include <utility>
 
 using namespace coal;
 
@@ -101,6 +104,116 @@ BOOST_AUTO_TEST_CASE(test_broad_phase_dont_duplicate_check) {
 #else
   broad_phase_duplicate_check_test(2000, 100);
 #endif
+}
+
+/// @brief collects the pairs of objects whose AABBs overlap
+struct SaPOverlappingPairs : CollisionCallBackBase {
+  std::set<std::pair<CollisionObject*, CollisionObject*>> pairs;
+
+  void init() override { pairs.clear(); }
+
+  bool collide(CollisionObject* o1, CollisionObject* o2) override {
+    if (o1->getAABB().overlap(o2->getAABB())) pairs.insert(std::minmax(o1, o2));
+    return false;
+  }
+};
+
+/// check that SaP finds the pairs which appear and disappear when an object
+/// turns in place, which makes its AABB grow along an axis and shrink along
+/// another one
+BOOST_AUTO_TEST_CASE(test_SaP_update_rotated_object) {
+  CollisionObject bar(make_shared<Box>(4, 1, 1));
+  CollisionObject right(make_shared<Sphere>(Scalar(0.5)), Matrix3s::Identity(),
+                        Vec3s(2, 0, 0));
+  CollisionObject above(make_shared<Sphere>(Scalar(0.5)), Matrix3s::Identity(),
+                        Vec3s(0, 2, 0));
+  const Matrix3s quarter_turn =
+      (Matrix3s() << 0, -1, 0, 1, 0, 0, 0, 0, 1).finished();
+
+  SaPCollisionManager manager;
+  manager.registerObjects({&bar, &right, &above});
+  manager.setup();
+
+  SaPOverlappingPairs callback;
+  for (int i = 0; i < 4; ++i) {
+    CollisionObject* neighbour = i % 2 == 0 ? &right : &above;
+    manager.collide(&callback);
+    BOOST_CHECK_EQUAL(callback.pairs.size(), 1);
+    BOOST_CHECK_EQUAL(callback.pairs.count(std::minmax(&bar, neighbour)), 1);
+
+    bar.setRotation(quarter_turn * bar.getRotation());
+    bar.computeAABB();
+    manager.update();
+  }
+}
+
+/// check that SaP agrees with the brute force manager while objects move and
+/// turn
+BOOST_AUTO_TEST_CASE(test_SaP_update_moving_objects) {
+  const std::size_t n = 30;
+  Scalar extents[] = {-3, -3, -3, 3, 3, 3};
+  std::vector<Transform3s> transforms;
+  generateRandomTransforms(extents, transforms, n);
+
+  std::vector<std::unique_ptr<CollisionObject>> objects;
+  std::vector<CollisionObject*> env;
+  for (const Transform3s& transform : transforms) {
+    objects.emplace_back(new CollisionObject(
+        make_shared<Box>(2, Scalar(0.5), Scalar(0.2)), transform));
+    env.push_back(objects.back().get());
+  }
+
+  NaiveCollisionManager naive;
+  SaPCollisionManager sap;
+  for (BroadPhaseCollisionManager* manager :
+       {(BroadPhaseCollisionManager*)&naive,
+        (BroadPhaseCollisionManager*)&sap}) {
+    manager->registerObjects(env);
+    manager->setup();
+  }
+
+  for (int step = 0; step < 50; ++step) {
+    // Turn every object in place, and move one of them elsewhere.
+    generateRandomTransforms(extents, transforms, n);
+    for (std::size_t i = 0; i < n; ++i) {
+      env[i]->setRotation(transforms[i].getRotation());
+      if (i == std::size_t(step) % n)
+        env[i]->setTranslation(transforms[i].getTranslation());
+      env[i]->computeAABB();
+    }
+    naive.update();
+    sap.update();
+
+    SaPOverlappingPairs expected, actual;
+    naive.collide(&expected);
+    sap.collide(&actual);
+    BOOST_CHECK(actual.pairs == expected.pairs);
+  }
+}
+
+/// check that SaP finds an object which has just come into contact with another
+BOOST_AUTO_TEST_CASE(test_SaP_update_touching_objects) {
+  for (int axis = 0; axis < 3; ++axis) {
+    for (const Scalar side : {Scalar(-1), Scalar(1)}) {
+      CollisionObject box1(make_shared<Box>(1, 1, 1));
+      CollisionObject box2(make_shared<Box>(1, 1, 1));
+      box2.setTranslation(3 * side * Vec3s::Unit(axis));
+      box2.computeAABB();
+
+      SaPCollisionManager manager;
+      manager.registerObjects({&box1, &box2});
+      manager.setup();
+      SaPOverlappingPairs callback;
+      manager.collide(&callback);
+      BOOST_CHECK(callback.pairs.empty());
+
+      box2.setTranslation(side * Vec3s::Unit(axis));
+      box2.computeAABB();
+      manager.update();
+      manager.collide(&callback);
+      BOOST_CHECK_EQUAL(callback.pairs.size(), 1);
+    }
+  }
 }
 
 /// check the update, only return collision or not
