@@ -121,7 +121,7 @@ ContactPatchSolver::makeSupportSetFunction(const ShapeBase* shape,
                                                  Options::NoSweptSphere>;
     case GEOM_CUSTOM:
       // Use virtual dispatch for custom shapes via ShapeBase overload.
-      return details::getShapeSupportSetTpl<ShapeBase, Options::NoSweptSphere>;
+      return details::getShapeSupportSetTpl<CustomGeom, Options::NoSweptSphere>;
     default:
       COAL_THROW_PRETTY("Unsupported geometric shape.", std::logic_error);
   }

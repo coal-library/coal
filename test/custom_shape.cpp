@@ -51,12 +51,7 @@
 #include "coal/BVH/BVH_model.h"
 #include "coal/shape/geometric_shape_to_BVH_model.h"
 #include "utility.h"
-#include "coal/hfield.h"
 #include "coal/contact_patch.h"
-
-#ifdef COAL_HAS_OCTOMAP
-#include "coal/octree.h"
-#endif
 
 using namespace coal;
 
@@ -65,9 +60,9 @@ using namespace coal;
 // This demonstrates the pattern for extending Coal with custom shapes
 // without modifying Coal source code.
 // ============================================================================
-class CustomSphere : public ShapeBase {
+class CustomSphere : public CustomGeom {
  public:
-  explicit CustomSphere(Scalar radius) : ShapeBase(), radius(radius) {}
+  explicit CustomSphere(Scalar radius) : radius(radius) {}
 
   CustomSphere* clone() const override { return new CustomSphere(*this); }
 
@@ -84,8 +79,7 @@ class CustomSphere : public ShapeBase {
   // Support function: radius * normalize(dir). The direction is the raw,
   // possibly non-unit-length GJK direction.
   // Note: do NOT add swept sphere radius here; Coal handles it separately.
-  void computeShapeSupport(const Vec3s& dir, Vec3s& support, int& /*hint*/,
-                           details::ShapeSupportData& /*data*/) const override {
+  void computeShapeSupport(const Vec3s& dir, Vec3s& support) const override {
     support = radius * dir.normalized();
   }
 

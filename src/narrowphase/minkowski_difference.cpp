@@ -174,12 +174,10 @@ MinkowskiDiff::GetSupportFunction makeGetSupportFunction1(
       }
     }
     case GEOM_CUSTOM:
-      // Use virtual dispatch for custom shapes via ShapeBase overload.
-      // swept_sphere_radius[1] was already set at the top of this function.
       if (identity)
-        return getSupportFuncTpl<Shape0, ShapeBase, true, _SupportOptions>;
+        return getSupportFuncTpl<Shape0, CustomGeom, true, _SupportOptions>;
       else
-        return getSupportFuncTpl<Shape0, ShapeBase, false, _SupportOptions>;
+        return getSupportFuncTpl<Shape0, CustomGeom, false, _SupportOptions>;
     default:
       COAL_THROW_PRETTY("Unsupported geometric shape.", std::logic_error);
   }
@@ -263,12 +261,7 @@ MinkowskiDiff::GetSupportFunction makeGetSupportFunction0(
       break;
     }
     case GEOM_CUSTOM:
-      // Use virtual dispatch for custom shapes via ShapeBase overload.
-      // Shape0 is resolved as ShapeBase; shape1 is still dispatched
-      // via makeGetSupportFunction1 which resolves known types
-      // at compile time and falls back to ShapeBase for unknowns.
-      // swept_sphere_radius[0] was already set at the top of this function.
-      return makeGetSupportFunction1<ShapeBase, _SupportOptions>(
+      return makeGetSupportFunction1<CustomGeom, _SupportOptions>(
           s1, identity, swept_sphere_radius, data);
     default:
       COAL_THROW_PRETTY("Unsupported geometric shape", std::logic_error);
@@ -306,8 +299,8 @@ bool getNormalizeSupportDirection(const ShapeBase* shape) {
       return (bool)shape_traits<ConvexBase32>::NeedNesterovNormalizeHeuristic;
       break;
     case GEOM_CUSTOM:
-      // Use virtual dispatch for custom shapes
-      return shape->needNesterovNormalizeHeuristic();
+      return static_cast<const CustomGeom*>(shape)
+          ->needNesterovNormalizeHeuristic();
     default:
       COAL_THROW_PRETTY("Unsupported geometric shape", std::logic_error);
   }

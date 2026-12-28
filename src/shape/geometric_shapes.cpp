@@ -58,21 +58,6 @@ using orgQhull::QhullVertexSet;
 
 namespace coal {
 
-void ShapeBase::computeShapeSupport(const Vec3s& dir, Vec3s& support, int& hint,
-                                    details::ShapeSupportData& data) const {
-  // Guard before delegating: details::getSupport dispatches GEOM_CUSTOM back
-  // to this virtual, so a custom shape missing its override must stop here
-  // instead of recursing.
-  if (getNodeType() == GEOM_CUSTOM) {
-    COAL_THROW_PRETTY(
-        "computeShapeSupport not implemented for this custom shape. Override "
-        "this method to use custom shapes with GJK/EPA.",
-        std::logic_error);
-  }
-  support = details::getSupport<details::SupportOptions::NoSweptSphere>(
-      this, dir, hint, data);
-}
-
 template <typename IndexType>
 ConvexBaseTpl<IndexType>* ConvexBaseTpl<IndexType>::convexHull(
     std::shared_ptr<std::vector<Vec3s>>& pts, unsigned int num_points,

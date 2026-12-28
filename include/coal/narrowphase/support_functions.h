@@ -115,11 +115,9 @@ template <int _SupportOptions = SupportOptions::NoSweptSphere,
 void getShapeSupport(const ConvexBaseTpl<IndexType>* convex, const Vec3s& dir,
                      Vec3s& support, int& hint, ShapeSupportData& /*unused*/);
 
-/// @brief Generic ShapeBase support function.
-/// This overload uses virtual dispatch via ShapeBase::computeShapeSupport(),
-/// allowing custom shapes to participate in GJK/EPA computations.
+/// @brief CustomGeom support function.
 template <int _SupportOptions = SupportOptions::NoSweptSphere>
-void getShapeSupport(const ShapeBase* shape, const Vec3s& dir, Vec3s& support,
+void getShapeSupport(const CustomGeom* shape, const Vec3s& dir, Vec3s& support,
                      int& hint, ShapeSupportData& support_data);
 
 /// @brief Cast a `ConvexBase` to a `LargeConvex` to use the log version of
@@ -298,11 +296,9 @@ void getShapeSupportSet(const LargeConvex<IndexType>* convex,
                         size_t /*unused*/ num_sampled_supports = 6,
                         Scalar tol = Scalar(1e-3));
 
-/// @brief Generic ShapeBase support set function.
-/// This overload uses virtual dispatch for custom shapes.
-/// The default behavior computes a single support point.
+/// @brief Support set function for CustomGeom
 template <int _SupportOptions = SupportOptions::NoSweptSphere>
-void getShapeSupportSet(const ShapeBase* shape, SupportSet& support_set,
+void getShapeSupportSet(const CustomGeom* shape, SupportSet& support_set,
                         int& hint, ShapeSupportData& support_data,
                         size_t num_sampled_supports = 6,
                         Scalar tol = Scalar(1e-3));

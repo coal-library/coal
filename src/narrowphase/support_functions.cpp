@@ -79,17 +79,13 @@ Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint,
     case GEOM_CONVEX32:
       CALL_GET_SHAPE_SUPPORT(ConvexBaseTpl<Triangle32::IndexType>);
       break;
+    case GEOM_CUSTOM:
+      CALL_GET_SHAPE_SUPPORT(CustomGeom);
+      break;
     case GEOM_PLANE:
     case GEOM_HALFSPACE:
-      support.setZero();
-      break;
-    case GEOM_CUSTOM:
-      // Use virtual dispatch for custom shapes
-      getShapeSupport<_SupportOptions>(shape, dir, support, hint, support_data);
-      break;
     default:
       support.setZero();
-      ;  // nothing
   }
 
   return support;
@@ -106,7 +102,6 @@ Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint) {
 // clang-format off
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::NoSweptSphere>(const ShapeBase*, const Vec3s&, int&);
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::WithSweptSphere>(const ShapeBase*, const Vec3s&, int&);
-
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::NoSweptSphere>(const ShapeBase*, const Vec3s&, int&, ShapeSupportData&);
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::WithSweptSphere>(const ShapeBase*, const Vec3s&, int&, ShapeSupportData&);
 // clang-format on
@@ -464,21 +459,15 @@ getShapeSupportTplInstantiation(LargeConvex<Triangle16::IndexType>);
 getShapeSupportTplInstantiation(LargeConvex<Triangle32::IndexType>);
 
 // ============================================================================
-// Generic ShapeBase support function using virtual dispatch.
-// This enables custom shapes to participate in GJK/EPA computations
-// by overriding ShapeBase::computeShapeSupport().
 template <int _SupportOptions>
-void getShapeSupport(const ShapeBase* shape, const Vec3s& dir, Vec3s& support,
-                     int& hint, ShapeSupportData& support_data) {
-  // The direction is forwarded as-is (possibly non-unit-length), exactly as
-  // for the built-in support functions; see the contract documented on
-  // ShapeBase::computeShapeSupport().
-  shape->computeShapeSupport(dir, support, hint, support_data);
+void getShapeSupport(const CustomGeom* shape, const Vec3s& dir, Vec3s& support,
+                     int& /*unused*/, ShapeSupportData& /*unused*/) {
+  shape->computeShapeSupport(dir, support);
   if (_SupportOptions == SupportOptions::WithSweptSphere) {
     support += shape->getSweptSphereRadius() * dir.normalized();
   }
 }
-getShapeSupportTplInstantiation(ShapeBase);
+getShapeSupportTplInstantiation(CustomGeom);
 
 // ============================================================================
 #define CALL_GET_SHAPE_SUPPORT_SET(ShapeType)                               \
@@ -522,9 +511,7 @@ void getSupportSet(const ShapeBase* shape, SupportSet& support_set, int& hint,
     case GEOM_HALFSPACE:
       break;
     case GEOM_CUSTOM:
-      // Use virtual dispatch for custom shapes
-      getShapeSupportSet<_SupportOptions>(shape, support_set, hint,
-                                          support_data, max_num_supports, tol);
+      CALL_GET_SHAPE_SUPPORT_SET(CustomGeom);
       break;
     default:;  // nothing
   }
@@ -999,10 +986,8 @@ getShapeSupportSetTplInstantiation(LargeConvex<Triangle16::IndexType>);
 getShapeSupportSetTplInstantiation(LargeConvex<Triangle32::IndexType>);
 
 // ============================================================================
-// Generic ShapeBase support set function using virtual dispatch.
-// Default behavior: compute a single support point via computeShapeSupport().
 template <int _SupportOptions>
-void getShapeSupportSet(const ShapeBase* shape, SupportSet& support_set,
+void getShapeSupportSet(const CustomGeom* shape, SupportSet& support_set,
                         int& hint, ShapeSupportData& support_data,
                         size_t /*unused*/, Scalar /*unused*/) {
   support_set.points().clear();
@@ -1012,7 +997,7 @@ void getShapeSupportSet(const ShapeBase* shape, SupportSet& support_set,
                                    support_data);
   support_set.addPoint(support);
 }
-getShapeSupportSetTplInstantiation(ShapeBase);
+getShapeSupportSetTplInstantiation(CustomGeom);
 
 // ============================================================================
 COAL_DLLAPI void computeSupportSetConvexHull(const std::vector<Vec2s>& cloud,
