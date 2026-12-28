@@ -83,6 +83,19 @@ class CustomSphere : public CustomGeom {
     support = radius * dir.normalized();
   }
 
+  // Support set, copied from the standard Sphere implementation of
+  // `getShapeSupportSet`.
+  void computeShapeSupportSet(SupportSet& support_set,
+                              size_t /*num_sampled_supports*/,
+                              Scalar /*tol*/) const override {
+    support_set.points().clear();
+
+    Vec3s support;
+    const Vec3s& support_dir = support_set.getNormal();
+    computeShapeSupport(support_dir, support);
+    support_set.addPoint(support);
+  }
+
   // Distance to a built-in Plane. We use the sphere standard implementation.
   Scalar computePlaneDistance(const Transform3s& self_tf, const Plane* plane,
                               const Transform3s& plane_tf, Vec3s& self_p,

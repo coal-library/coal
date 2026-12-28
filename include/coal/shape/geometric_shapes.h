@@ -1175,7 +1175,7 @@ class CustomGeom : public ShapeBase {
   /// "thickness" of the support plane.
   virtual void computeShapeSupportSet(SupportSet& support_set,
                                       size_t num_sampled_supports = 6,
-                                      Scalar tol = Scalar(1e-3)) const;
+                                      Scalar tol = Scalar(1e-3)) const = 0;
 
   /// Compute the minimal distance between the CustomGeom and a plane
   /// @param self_tf Current CustomGeom pose

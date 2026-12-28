@@ -988,14 +988,9 @@ getShapeSupportSetTplInstantiation(LargeConvex<Triangle32::IndexType>);
 // ============================================================================
 template <int _SupportOptions>
 void getShapeSupportSet(const CustomGeom* shape, SupportSet& support_set,
-                        int& hint, ShapeSupportData& support_data,
-                        size_t /*unused*/, Scalar /*unused*/) {
-  support_set.points().clear();
-  Vec3s support;
-  const Vec3s& support_dir = support_set.getNormal();
-  getShapeSupport<_SupportOptions>(shape, support_dir, support, hint,
-                                   support_data);
-  support_set.addPoint(support);
+                        int& /*unused*/, ShapeSupportData& /*unused*/,
+                        size_t num_sampled_supports, Scalar tol) {
+  shape->computeShapeSupportSet(support_set, num_sampled_supports, tol);
 }
 getShapeSupportSetTplInstantiation(CustomGeom);
 
