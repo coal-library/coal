@@ -45,30 +45,30 @@ namespace coal {
 struct GJKSolver;
 
 namespace internal {
-// The distance to a plane is delegated to the CustomGeom virtual function so
+// The distance to a plane is delegated to the CustomShape virtual function so
 // that user defined shapes can provide their own analytic computation
 // instead of relying on the generic support-based (GJK) path.
 template <>
-Scalar ShapeShapeDistance<CustomGeom, Plane>(
+Scalar ShapeShapeDistance<CustomShape, Plane>(
     const CollisionGeometry* o1, const Transform3s& tf1,
     const CollisionGeometry* o2, const Transform3s& tf2, const GJKSolver*,
     const bool, Vec3s& p1, Vec3s& p2, Vec3s& normal) {
   COAL_TRACY_ZONE_SCOPED_N(
-      "coal::internal::ShapeShapeDistance<CustomGeom, Plane>");
-  const CustomGeom& s1 = static_cast<const CustomGeom&>(*o1);
+      "coal::internal::ShapeShapeDistance<CustomShape, Plane>");
+  const CustomShape& s1 = static_cast<const CustomShape&>(*o1);
   const Plane& s2 = static_cast<const Plane&>(*o2);
   return s1.computePlaneDistance(tf1, &s2, tf2, p1, p2, normal);
 }
 
 template <>
-Scalar ShapeShapeDistance<Plane, CustomGeom>(
+Scalar ShapeShapeDistance<Plane, CustomShape>(
     const CollisionGeometry* o1, const Transform3s& tf1,
     const CollisionGeometry* o2, const Transform3s& tf2, const GJKSolver*,
     const bool, Vec3s& p1, Vec3s& p2, Vec3s& normal) {
   COAL_TRACY_ZONE_SCOPED_N(
-      "coal::internal::ShapeShapeDistance<Plane, CustomGeom>");
+      "coal::internal::ShapeShapeDistance<Plane, CustomShape>");
   const Plane& s1 = static_cast<const Plane&>(*o1);
-  const CustomGeom& s2 = static_cast<const CustomGeom&>(*o2);
+  const CustomShape& s2 = static_cast<const CustomShape&>(*o2);
   const Scalar distance =
       s2.computePlaneDistance(tf2, &s1, tf1, p2, p1, normal);
   normal = -normal;

@@ -45,30 +45,30 @@ namespace coal {
 struct GJKSolver;
 
 namespace internal {
-// The distance to a halfspace is delegated to the CustomGeom virtual function
+// The distance to a halfspace is delegated to the CustomShape virtual function
 // so that user defined shapes can provide their own analytic computation
 // instead of relying on the generic support-based (GJK) path.
 template <>
-Scalar ShapeShapeDistance<CustomGeom, Halfspace>(
+Scalar ShapeShapeDistance<CustomShape, Halfspace>(
     const CollisionGeometry* o1, const Transform3s& tf1,
     const CollisionGeometry* o2, const Transform3s& tf2, const GJKSolver*,
     const bool, Vec3s& p1, Vec3s& p2, Vec3s& normal) {
   COAL_TRACY_ZONE_SCOPED_N(
-      "coal::internal::ShapeShapeDistance<CustomGeom, Halfspace>");
-  const CustomGeom& s1 = static_cast<const CustomGeom&>(*o1);
+      "coal::internal::ShapeShapeDistance<CustomShape, Halfspace>");
+  const CustomShape& s1 = static_cast<const CustomShape&>(*o1);
   const Halfspace& s2 = static_cast<const Halfspace&>(*o2);
   return s1.computeHalfspaceDistance(tf1, &s2, tf2, p1, p2, normal);
 }
 
 template <>
-Scalar ShapeShapeDistance<Halfspace, CustomGeom>(
+Scalar ShapeShapeDistance<Halfspace, CustomShape>(
     const CollisionGeometry* o1, const Transform3s& tf1,
     const CollisionGeometry* o2, const Transform3s& tf2, const GJKSolver*,
     const bool, Vec3s& p1, Vec3s& p2, Vec3s& normal) {
   COAL_TRACY_ZONE_SCOPED_N(
-      "coal::internal::ShapeShapeDistance<Halfspace, CustomGeom>");
+      "coal::internal::ShapeShapeDistance<Halfspace, CustomShape>");
   const Halfspace& s1 = static_cast<const Halfspace&>(*o1);
-  const CustomGeom& s2 = static_cast<const CustomGeom&>(*o2);
+  const CustomShape& s2 = static_cast<const CustomShape&>(*o2);
   const Scalar distance =
       s2.computeHalfspaceDistance(tf2, &s1, tf1, p2, p1, normal);
   normal = -normal;

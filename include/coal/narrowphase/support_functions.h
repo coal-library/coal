@@ -115,9 +115,9 @@ template <int _SupportOptions = SupportOptions::NoSweptSphere,
 void getShapeSupport(const ConvexBaseTpl<IndexType>* convex, const Vec3s& dir,
                      Vec3s& support, int& hint, ShapeSupportData& /*unused*/);
 
-/// @brief CustomGeom support function.
+/// @brief CustomShape support function.
 template <int _SupportOptions = SupportOptions::NoSweptSphere>
-void getShapeSupport(const CustomGeom* shape, const Vec3s& dir, Vec3s& support,
+void getShapeSupport(const CustomShape* shape, const Vec3s& dir, Vec3s& support,
                      int& hint, ShapeSupportData& support_data);
 
 /// @brief Cast a `ConvexBase` to a `LargeConvex` to use the log version of
@@ -296,9 +296,9 @@ void getShapeSupportSet(const LargeConvex<IndexType>* convex,
                         size_t /*unused*/ num_sampled_supports = 6,
                         Scalar tol = Scalar(1e-3));
 
-/// @brief Support set function for CustomGeom
+/// @brief Support set function for CustomShape
 template <int _SupportOptions = SupportOptions::NoSweptSphere>
-void getShapeSupportSet(const CustomGeom* shape, SupportSet& support_set,
+void getShapeSupportSet(const CustomShape* shape, SupportSet& support_set,
                         int& hint, ShapeSupportData& support_data,
                         size_t num_sampled_supports = 6,
                         Scalar tol = Scalar(1e-3));

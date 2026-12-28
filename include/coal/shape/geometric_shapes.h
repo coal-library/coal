@@ -1125,7 +1125,7 @@ class COAL_DLLAPI Plane : public ShapeBase {
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 };
 
-class CustomGeom : public ShapeBase {
+class CustomShape : public ShapeBase {
  public:
   /// @brief Compute the support point of this shape in the given direction,
   /// i.e. a point of the shape which maximizes the dot product with dir.
@@ -1177,30 +1177,30 @@ class CustomGeom : public ShapeBase {
                                       size_t num_sampled_supports = 6,
                                       Scalar tol = Scalar(1e-3)) const = 0;
 
-  /// Compute the minimal distance between the CustomGeom and a plane
-  /// @param self_tf Current CustomGeom pose
+  /// Compute the minimal distance between the CustomShape and a plane
+  /// @param self_tf Current CustomShape pose
   /// @param plane Plane parameters
   /// @param plane_tf Plane pose
-  /// @param self_p Closest (or most penetrating) point on the CustomGeom (world
-  /// frame)
+  /// @param self_p Closest (or most penetrating) point on the CustomShape
+  /// (world frame)
   /// @param plane_p Closest (or most penetrating) point on the plane (world
   /// frame)
-  /// @param normal Normal pointing from CustomGeom to the plane (world frame)
+  /// @param normal Normal pointing from CustomShape to the plane (world frame)
   /// @return The distance between the two objects (negative if penetration)
   virtual Scalar computePlaneDistance(const Transform3s& self_tf,
                                       const Plane* plane,
                                       const Transform3s& plane_tf,
                                       Vec3s& self_p, Vec3s& plane_p,
                                       Vec3s& normal) const = 0;
-  /// Compute the minimal distance between the CustomGeom and a plane
-  /// @param self_tf Current CustomGeom pose
+  /// Compute the minimal distance between the CustomShape and a plane
+  /// @param self_tf Current CustomShape pose
   /// @param halfspace Halfspace parameters
   /// @param halfspace_tf Halfspace pose
-  /// @param self_p Closest (or most penetrating) point on the CustomGeom (world
-  /// frame)
+  /// @param self_p Closest (or most penetrating) point on the CustomShape
+  /// (world frame)
   /// @param halfspace_p Closest (or most penetrating) point on the halfspace
   /// (world frame)
-  /// @param normal Normal pointing from CustomGeom to the halfspace (world
+  /// @param normal Normal pointing from CustomShape to the halfspace (world
   /// frame)
   /// @return The distance between the two objects (negative if penetration)
   virtual Scalar computeHalfspaceDistance(const Transform3s& self_tf,

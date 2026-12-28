@@ -60,7 +60,7 @@ using namespace coal;
 // This demonstrates the pattern for extending Coal with custom shapes
 // without modifying Coal source code.
 // ============================================================================
-class CustomSphere : public CustomGeom {
+class CustomSphere : public CustomShape {
  public:
   explicit CustomSphere(Scalar radius) : radius(radius) {}
 
@@ -310,9 +310,9 @@ BOOST_AUTO_TEST_CASE(test_computeBV_OBB_ShapeBase) {
 
 // ============================================================================
 // Plane and Halfspace distance tests
-// Such pairs are dispatched to the ShapeShapeDistance<CustomGeom, Plane> and
-// ShapeShapeDistance<CustomGeom, Halfspace> specializations, which both
-// delegate to the CustomGeom virtual distance functions.
+// Such pairs are dispatched to the ShapeShapeDistance<CustomShape, Plane> and
+// ShapeShapeDistance<CustomShape, Halfspace> specializations, which both
+// delegate to the CustomShape virtual distance functions.
 // ============================================================================
 
 namespace {
