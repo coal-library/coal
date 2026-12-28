@@ -1140,6 +1140,38 @@ class CustomGeom : public ShapeBase {
   /// @param[out] support the computed support point.
   virtual void computeShapeSupport(const Vec3s& dir, Vec3s& support) const = 0;
 
+  /// Compute the minimal distance between the CustomGeom and a plane
+  /// @param self_tf Current CustomGeom pose
+  /// @param plane Plane parameters
+  /// @param plane_tf Plane pose
+  /// @param self_p Closest (or most penetrating) point on the CustomGeom (world
+  /// frame)
+  /// @param plane_p Closest (or most penetrating) point on the plane (world
+  /// frame)
+  /// @param normal Normal pointing from CustomGeom to the plane (world frame)
+  /// @return The distance between the two objects (negative if penetration)
+  virtual Scalar computePlaneDistance(const Transform3s& self_tf,
+                                      const Plane* plane,
+                                      const Transform3s& plane_tf,
+                                      Vec3s& self_p, Vec3s& plane_p,
+                                      Vec3s& normal) const = 0;
+  /// Compute the minimal distance between the CustomGeom and a plane
+  /// @param self_tf Current CustomGeom pose
+  /// @param halfspace Halfspace parameters
+  /// @param halfspace_tf Halfspace pose
+  /// @param self_p Closest (or most penetrating) point on the CustomGeom (world
+  /// frame)
+  /// @param halfspace_p Closest (or most penetrating) point on the halfspace
+  /// (world frame)
+  /// @param normal Normal pointing from CustomGeom to the halfspace (world
+  /// frame)
+  /// @return The distance between the two objects (negative if penetration)
+  virtual Scalar computeHalfspaceDistance(const Transform3s& self_tf,
+                                          const Halfspace* halfspace,
+                                          const Transform3s& halfspace_tf,
+                                          Vec3s& self_p, Vec3s& halfspace_p,
+                                          Vec3s& normal) const = 0;
+
   /// @brief Whether the Nesterov normalize heuristic should be used
   /// for this shape in GJK.
   virtual bool needNesterovNormalizeHeuristic() const { return false; }
