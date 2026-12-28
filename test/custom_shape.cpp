@@ -32,7 +32,6 @@
  *  POSSIBILITY OF SUCH DAMAGE.
  */
 
-/// @file custom_shape.cpp
 /// @brief Tests for custom shape support via ShapeBase virtual dispatch.
 ///        Demonstrates how to implement a custom shape outside the Coal
 ///        library.
@@ -43,6 +42,7 @@
 #include "coal/collision.h"
 #include "coal/collision_object.h"
 #include "coal/distance.h"
+#include "coal/internal/shape_shape_func.h"
 #include "coal/math/transform.h"
 #include "coal/narrowphase/narrowphase.h"
 #include "coal/narrowphase/minkowski_difference.h"
@@ -81,6 +81,32 @@ class CustomSphere : public CustomGeom {
   // Note: do NOT add swept sphere radius here; Coal handles it separately.
   void computeShapeSupport(const Vec3s& dir, Vec3s& support) const override {
     support = radius * dir.normalized();
+  }
+
+  // Distance to a built-in Plane. We use the sphere standard implementation.
+  Scalar computePlaneDistance(const Transform3s& self_tf, const Plane* plane,
+                              const Transform3s& plane_tf, Vec3s& self_p,
+                              Vec3s& plane_p, Vec3s& normal) const override {
+    Sphere core(radius);
+    core.setSweptSphereRadius(this->getSweptSphereRadius());
+    // The Sphere/Plane specialization does not rely on the GJK solver.
+    return internal::ShapeShapeDistance<Sphere, Plane>(&core, self_tf, plane,
+                                                       plane_tf, nullptr, true,
+                                                       self_p, plane_p, normal);
+  }
+
+  // Distance to a built-in Halfspace, same pattern as computePlaneDistance.
+  Scalar computeHalfspaceDistance(const Transform3s& self_tf,
+                                  const Halfspace* halfspace,
+                                  const Transform3s& halfspace_tf,
+                                  Vec3s& self_p, Vec3s& halfspace_p,
+                                  Vec3s& normal) const override {
+    Sphere core(radius);
+    core.setSweptSphereRadius(this->getSweptSphereRadius());
+    // The Sphere/Halfspace specialization does not rely on the GJK solver.
+    return internal::ShapeShapeDistance<Sphere, Halfspace>(
+        &core, self_tf, halfspace, halfspace_tf, nullptr, true, self_p,
+        halfspace_p, normal);
   }
 
   bool isEqual(const CollisionGeometry& other) const override {
@@ -267,6 +293,127 @@ BOOST_AUTO_TEST_CASE(test_computeBV_OBB_ShapeBase) {
   computeBV<OBBRSS, ShapeBase>(custom, tf, obbrss);
   // OBBRSS should contain the AABB center too
   BOOST_CHECK(obbrss.contain(aabb.center()));
+}
+
+// ============================================================================
+// Plane and Halfspace distance tests
+// Such pairs are dispatched to the ShapeShapeDistance<CustomGeom, Plane> and
+// ShapeShapeDistance<CustomGeom, Halfspace> specializations, which both
+// delegate to the CustomGeom virtual distance functions.
+// ============================================================================
+
+namespace {
+
+/// Tolerance used below: the custom shape and the built-in Sphere of identical
+/// geometry end up running exactly the same computation.
+const Scalar PlaneHalfspaceTol = Scalar(1e-9);
+
+/// Runs a signed distance query, with nearest points enabled.
+DistanceResult run_distance(const CollisionGeometry* o1, const Transform3s& tf1,
+                            const CollisionGeometry* o2,
+                            const Transform3s& tf2) {
+  const DistanceRequest request(true, true);
+  DistanceResult result;
+  coal::distance(o1, tf1, o2, tf2, request, result);
+  return result;
+}
+
+/// Checks that a distance query involving the custom shape agrees with the
+/// same query performed on the built-in Sphere of identical geometry.
+void check_matches_builtin_sphere(const DistanceResult& custom,
+                                  const DistanceResult& builtin) {
+  BOOST_CHECK(std::abs(custom.min_distance - builtin.min_distance) <
+              PlaneHalfspaceTol);
+  BOOST_CHECK((custom.nearest_points[0] - builtin.nearest_points[0]).norm() <
+              PlaneHalfspaceTol);
+  BOOST_CHECK((custom.nearest_points[1] - builtin.nearest_points[1]).norm() <
+              PlaneHalfspaceTol);
+  BOOST_CHECK((custom.normal - builtin.normal).norm() < PlaneHalfspaceTol);
+}
+
+}  // namespace
+
+/// CustomSphere vs Plane, validated against the built-in Sphere vs Plane pair.
+/// The sphere crosses the plane, which is arbitrarily oriented and placed.
+BOOST_AUTO_TEST_CASE(test_custom_sphere_vs_plane_distance) {
+  const Scalar radius = Scalar(1.0);
+  CustomSphere custom(radius);
+  Sphere builtin(radius);
+
+  const Plane plane(Vec3s(0, 0, 1), Scalar(0.5));
+  Transform3s tf_plane;
+  tf_plane.setQuatRotation(Quats(
+      Eigen::AngleAxis<Scalar>(Scalar(0.6), Vec3s(1, 2, 3).normalized())));
+  tf_plane.setTranslation(Vec3s(0.2, -0.4, 0.1));
+
+  const Transform3s tf_sphere(Quats::Identity(), Vec3s(1.3, -0.6, 0.9));
+
+  const DistanceResult res_custom =
+      run_distance(&custom, tf_sphere, &plane, tf_plane);
+  const DistanceResult res_builtin =
+      run_distance(&builtin, tf_sphere, &plane, tf_plane);
+  check_matches_builtin_sphere(res_custom, res_builtin);
+}
+
+/// Plane vs CustomSphere, validated against the built-in Plane vs Sphere pair.
+/// The sphere is separated from the plane.
+BOOST_AUTO_TEST_CASE(test_plane_vs_custom_sphere_distance) {
+  const Scalar radius = Scalar(1.0);
+  CustomSphere custom(radius);
+  Sphere builtin(radius);
+
+  const Plane plane(Vec3s(1, 1, 0), Scalar(-0.5));
+  const Transform3s tf_plane;  // identity
+
+  const Transform3s tf_sphere(Quats::Identity(), Vec3s(2.1, 1.4, -0.35));
+
+  const DistanceResult res_custom =
+      run_distance(&plane, tf_plane, &custom, tf_sphere);
+  const DistanceResult res_builtin =
+      run_distance(&plane, tf_plane, &builtin, tf_sphere);
+  check_matches_builtin_sphere(res_custom, res_builtin);
+}
+
+/// CustomSphere vs Halfspace, validated against the built-in Sphere vs
+/// Halfspace pair. The sphere is outside the halfspace, which is arbitrarily
+/// oriented and placed.
+BOOST_AUTO_TEST_CASE(test_custom_sphere_vs_halfspace_distance) {
+  const Scalar radius = Scalar(1.0);
+  CustomSphere custom(radius);
+  Sphere builtin(radius);
+
+  const Halfspace halfspace(Vec3s(0, 0, 1), Scalar(0.5));
+  Transform3s tf_halfspace;
+  tf_halfspace.setQuatRotation(Quats(
+      Eigen::AngleAxis<Scalar>(Scalar(-1.1), Vec3s(2, -1, 3).normalized())));
+  tf_halfspace.setTranslation(Vec3s(-0.3, 0.6, 0.2));
+
+  const Transform3s tf_sphere(Quats::Identity(), Vec3s(1.3, -0.6, 2.3));
+
+  const DistanceResult res_custom =
+      run_distance(&custom, tf_sphere, &halfspace, tf_halfspace);
+  const DistanceResult res_builtin =
+      run_distance(&builtin, tf_sphere, &halfspace, tf_halfspace);
+  check_matches_builtin_sphere(res_custom, res_builtin);
+}
+
+/// Halfspace vs CustomSphere, validated against the built-in Halfspace vs
+/// Sphere pair. The sphere penetrates the halfspace.
+BOOST_AUTO_TEST_CASE(test_halfspace_vs_custom_sphere_distance) {
+  const Scalar radius = Scalar(1.0);
+  CustomSphere custom(radius);
+  Sphere builtin(radius);
+
+  const Halfspace halfspace(Vec3s(0, 1, 0), Scalar(2.0));
+  const Transform3s tf_halfspace;  // identity
+
+  const Transform3s tf_sphere(Quats::Identity(), Vec3s(-0.3, 1.1, -0.2));
+
+  const DistanceResult res_custom =
+      run_distance(&halfspace, tf_halfspace, &custom, tf_sphere);
+  const DistanceResult res_builtin =
+      run_distance(&halfspace, tf_halfspace, &builtin, tf_sphere);
+  check_matches_builtin_sphere(res_custom, res_builtin);
 }
 
 // ============================================================================
