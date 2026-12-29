@@ -78,8 +78,8 @@ set(
   distance/capsule_plane.cpp
   distance/cone_halfspace.cpp
   distance/cone_plane.cpp
-  distance/custom_geom_halfspace.cpp
-  distance/custom_geom_plane.cpp
+  distance/custom_shape_halfspace.cpp
+  distance/custom_shape_plane.cpp
   distance/cylinder_halfspace.cpp
   distance/cylinder_plane.cpp
   distance/sphere_sphere.cpp
