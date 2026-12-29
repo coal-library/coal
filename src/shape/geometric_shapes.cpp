@@ -37,7 +37,6 @@
 
 #include "coal/shape/geometric_shapes.h"
 #include "coal/shape/geometric_shapes_utility.h"
-#include "coal/narrowphase/support_functions.h"
 
 #ifdef COAL_HAS_QHULL
 #include <libqhullcpp/QhullError.h>

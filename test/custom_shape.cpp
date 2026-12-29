@@ -86,6 +86,7 @@ class CustomSphere : public CustomShape {
   // Support set, copied from the standard Sphere implementation of
   // `getShapeSupportSet`.
   void computeShapeSupportSet(SupportSet& support_set,
+                              bool /*with_swept_sphere*/,
                               size_t /*num_sampled_supports*/,
                               Scalar /*tol*/) const override {
     support_set.points().clear();

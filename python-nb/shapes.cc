@@ -212,13 +212,13 @@ class PyCustomShape : public CustomShape {
   /// frame and direction are set by Coal before the call, and the Python method
   /// adds points to it with `ContactPatch.addPoint`. It therefore has to be
   /// shared, not copied.
-  void computeShapeSupportSet(SupportSet& support_set,
+  void computeShapeSupportSet(SupportSet& support_set, bool with_swept_sphere,
                               size_t num_sampled_supports,
                               Scalar tol) const override {
     nb::detail::ticket nb_ticket(nb_trampoline, "computeShapeSupportSet", true);
     nb_trampoline.base().attr(nb_ticket.key)(
-        nb::cast(&support_set, nb::rv_policy::reference), num_sampled_supports,
-        tol);
+        nb::cast(&support_set, nb::rv_policy::reference), with_swept_sphere,
+        num_sampled_supports, tol);
   }
 
   Scalar computePlaneDistance(const Transform3s& self_tf, const Plane* plane,

@@ -30,7 +30,9 @@ class CustomSphere(coal.CustomShape):
         # Coal handles separately.
         return self.radius * dir / np.linalg.norm(dir)
 
-    def computeShapeSupportSet(self, support_set, num_sampled_supports, tol):
+    def computeShapeSupportSet(
+        self, support_set, with_swept_sphere, num_sampled_supports, tol
+    ):
         # The support set of a sphere is reduced to a single point, the support
         # point in the direction of the support set normal.
         support_set.points().clear()

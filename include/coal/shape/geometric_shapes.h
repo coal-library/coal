@@ -1150,7 +1150,6 @@ class CustomShape : public ShapeBase {
   /// is has the DEFAULT direction if the shape is the first shape in a
   /// collision pair. It has the INVERTED direction if the shape is the second
   /// one in the collision pair).
-  /// @return
   /// @param[in/out] support_set of shape. It should be filled with
   /// @see SupportSet::addPoint method and support direction can be retrived
   /// with
@@ -1160,6 +1159,8 @@ class CustomShape : public ShapeBase {
   /// the origin of the support set frame and supported by the direction dir. As
   /// a consequence, any point added to the set is automatically projected onto
   /// this plane.
+  /// @param[in] with_swept_sphere If true, swept sphere radius should be added
+  /// to all points in support_set.
   /// @param[in] num_sampled_supports is only used for shapes with smooth
   /// non-strictly convex bases like cones and cylinders (their bases are
   /// circles). In such a case, if the support direction points to their base,
@@ -1174,6 +1175,7 @@ class CustomShape : public ShapeBase {
   /// support plane, it is added to the set. Thus, `tol` can be seen as the
   /// "thickness" of the support plane.
   virtual void computeShapeSupportSet(SupportSet& support_set,
+                                      bool with_swept_sphere,
                                       size_t num_sampled_supports = 6,
                                       Scalar tol = Scalar(1e-3)) const = 0;
 

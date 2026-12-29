@@ -990,7 +990,9 @@ template <int _SupportOptions>
 void getShapeSupportSet(const CustomShape* shape, SupportSet& support_set,
                         int& /*unused*/, ShapeSupportData& /*unused*/,
                         size_t num_sampled_supports, Scalar tol) {
-  shape->computeShapeSupportSet(support_set, num_sampled_supports, tol);
+  shape->computeShapeSupportSet(
+      support_set, _SupportOptions == SupportOptions::WithSweptSphere,
+      num_sampled_supports, tol);
 }
 getShapeSupportSetTplInstantiation(CustomShape);
 
