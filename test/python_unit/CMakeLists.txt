@@ -9,7 +9,7 @@ set(
 )
 
 if(COAL_PYTHON_NANOBIND)
-  list(APPEND ${PROJECT_NAME}_PYTHON_TESTS copying)
+  list(APPEND ${PROJECT_NAME}_PYTHON_TESTS copying custom_shape)
   set(PYTHON_BINDINGS_BINARY_DIR "python-nb")
 else()
   set(PYTHON_BINDINGS_BINARY_DIR "python")

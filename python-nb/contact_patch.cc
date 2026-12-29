@@ -34,6 +34,7 @@ void exposeContactPatchAPI(nb::module_& m) {
       .DEF_CLASS_FUNC(ContactPatch, getPointShape2)
       .DEF_CLASS_FUNC(ContactPatch, clear)
       .DEF_CLASS_FUNC(ContactPatch, isSame)
+      .def("points", [](ContactPatch& self) -> auto { return self.points(); })
       .def(nb::self == nb::self)
       .def(python::v2::CopyableVisitor<ContactPatch>())
       .def(python::v2::PickleVisitor<ContactPatch>());

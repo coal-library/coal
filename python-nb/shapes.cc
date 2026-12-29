@@ -13,6 +13,8 @@
 #include "serializable.hh"
 
 #include "fwd.h"
+#include <nanobind/stl/tuple.h>
+#include <nanobind/trampoline.h>
 
 using namespace coal;
 using namespace nb::literals;
@@ -169,10 +171,145 @@ void exposeConvex(nb::module_& m, const std::string& classname) {
       .def(nanoeigenpy::IdVisitor());
 }
 
+namespace {
+
+/// @brief The distance returned by `computePlaneDistance` and
+/// `computeHalfspaceDistance`, with the two witness points and the normal.
+using DistanceWithContacts = std::tuple<Scalar, Vec3s, Vec3s, Vec3s>;
+
+/// @brief Casts what a Python method returned to the type Coal expects, and
+/// names the method when the value cannot be used.
+/// @tparam T the type of the result of the C++ virtual function.
+template <typename T>
+T cast_result(nb::handle value, const char* name) {
+  T result;
+  if (!nb::try_cast<T>(value, result))
+    throw std::invalid_argument(std::string("CustomShape.") + name +
+                                "() returned a value Coal cannot use.");
+  return result;
+}
+
+/// @brief Trampoline class of CustomShape, which forwards the virtual function
+/// calls of Coal to the methods of the Python subclass, so that users can
+/// define their own shapes in Python.
+/// @see
+/// https://nanobind.readthedocs.io/en/latest/classes.html#overriding-virtual-functions-in-python
+/// We don't use default macro (NB_TRAMPOLINE_PURE) because Python and C++ API
+/// are not exactly the same.
+class PyCustomShape : public CustomShape {
+ public:
+  /// One slot per function Python can override, with a margin: nanobind keeps
+  /// one entry per looked-up name, whether or not Python overrides it.
+  NB_TRAMPOLINE(CustomShape, 8);
+
+  void computeShapeSupport(const Vec3s& dir, Vec3s& support) const override {
+    nb::detail::ticket nb_ticket(nb_trampoline, "computeShapeSupport", true);
+    support = cast_result<Vec3s>(nb_trampoline.base().attr(nb_ticket.key)(dir),
+                                 "computeShapeSupport");
+  }
+
+  /// The support set is the one result which cannot be a return value: its
+  /// frame and direction are set by Coal before the call, and the Python method
+  /// adds points to it with `ContactPatch.addPoint`. It therefore has to be
+  /// shared, not copied.
+  void computeShapeSupportSet(SupportSet& support_set,
+                              size_t num_sampled_supports,
+                              Scalar tol) const override {
+    nb::detail::ticket nb_ticket(nb_trampoline, "computeShapeSupportSet", true);
+    nb_trampoline.base().attr(nb_ticket.key)(
+        nb::cast(&support_set, nb::rv_policy::reference), num_sampled_supports,
+        tol);
+  }
+
+  Scalar computePlaneDistance(const Transform3s& self_tf, const Plane* plane,
+                              const Transform3s& plane_tf, Vec3s& self_p,
+                              Vec3s& plane_p, Vec3s& normal) const override {
+    nb::detail::ticket nb_ticket(nb_trampoline, "computePlaneDistance", true);
+    Scalar distance;
+    std::tie(distance, self_p, plane_p, normal) =
+        cast_result<DistanceWithContacts>(
+            nb_trampoline.base().attr(nb_ticket.key)(
+                self_tf, nb::cast(plane, nb::rv_policy::reference), plane_tf),
+            "computePlaneDistance");
+    return distance;
+  }
+
+  Scalar computeHalfspaceDistance(const Transform3s& self_tf,
+                                  const Halfspace* halfspace,
+                                  const Transform3s& halfspace_tf,
+                                  Vec3s& self_p, Vec3s& halfspace_p,
+                                  Vec3s& normal) const override {
+    nb::detail::ticket nb_ticket(nb_trampoline, "computeHalfspaceDistance",
+                                 true);
+    Scalar distance;
+    std::tie(distance, self_p, halfspace_p, normal) =
+        cast_result<DistanceWithContacts>(
+            nb_trampoline.base().attr(nb_ticket.key)(
+                self_tf, nb::cast(halfspace, nb::rv_policy::reference),
+                halfspace_tf),
+            "computeHalfspaceDistance");
+    return distance;
+  }
+
+  // TODO this should be done in CollisionGeometry trampoline
+  void computeLocalAABB() override { NB_OVERRIDE_PURE(computeLocalAABB); }
+
+  bool needNesterovNormalizeHeuristic() const override {
+    NB_OVERRIDE(needNesterovNormalizeHeuristic);
+  }
+
+  /// Coal has no way to copy a shape whose state lives in a Python object, so
+  /// Python-defined shapes cannot be cloned.
+  CollisionGeometry* clone() const override {
+    throw std::runtime_error("Cannot clone a CustomShape defined in Python.");
+  }
+
+  /// Only tells two identical shapes apart: Coal cannot read the state a
+  /// Python subclass of CustomShape stores in its attributes.
+  bool isEqual(const CollisionGeometry& other) const override {
+    return this == &other;
+  }
+};
+
+}  // namespace
+
 void exposeShapes(nb::module_& m) {
   nb::class_<ShapeBase, CollisionGeometry>(m, "ShapeBase")
       .def("setSweptSphereRadius", &ShapeBase::setSweptSphereRadius)
       .def("getSweptSphereRadius", &ShapeBase::getSweptSphereRadius);
+
+  nb::class_<CustomShape, ShapeBase, PyCustomShape>(
+      m, "CustomShape",
+      "Base class of the shapes defined outside of Coal, in particular in "
+      "Python.\n\nA Python subclass must implement the following methods, "
+      "which Coal calls in the narrow phase:\n\n"
+      "- `computeShapeSupport(dir)`: returns the support point of the shape in "
+      "the direction `dir`, in the local frame of the shape and without its "
+      "swept-sphere radius.\n"
+      "- `computeShapeSupportSet(support_set, num_sampled_supports, tol)`: "
+      "adds the points of the support set of the shape to `support_set`, a "
+      "`ContactPatch`, using `support_set.addPoint(point)`.\n"
+      "- `computePlaneDistance(self_tf, plane, plane_tf)`: returns a "
+      "`(distance, self_p, plane_p, normal)` tuple, where `distance` is the "
+      "distance to the `Plane` (negative when penetrating), `self_p` and "
+      "`plane_p` the two witness points and `normal` the normal pointing from "
+      "the shape to the plane, all in the world frame.\n"
+      "- `computeHalfspaceDistance(self_tf, halfspace, halfspace_tf)`: the "
+      "same "
+      "for a `Halfspace`.\n"
+      "- `computeLocalAABB()`: fills in `aabb_local`, `aabb_center` and "
+      "`aabb_radius`.\n\nUnlike the C++ API, whose results go in output "
+      "arguments, the Python methods return them, as a tuple when there is "
+      "more than one. `needNesterovNormalizeHeuristic()` may also be "
+      "overridden "
+      "to adapt GJK to smooth shapes. Shapes defined in Python cannot be "
+      "cloned nor copied.")
+      .def(nb::init<>(),
+           "Constructor, needed by the Python subclasses of CustomShape.")
+      .def("needNesterovNormalizeHeuristic",
+           &CustomShape::needNesterovNormalizeHeuristic,
+           "Whether the Nesterov normalize heuristic should be used for this "
+           "shape in GJK.");
 
   nb::class_<Box, ShapeBase>(m, "Box")
       .def(nb::init<>())
