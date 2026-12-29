@@ -46,6 +46,7 @@
 #include "coal/collision_object.h"
 #include "coal/data_types.h"
 #include "coal/shared_ptr_comparison.h"
+#include "coal/narrowphase/support_data.h"
 
 #ifdef COAL_HAS_QHULL
 namespace orgQhull {
@@ -1122,6 +1123,99 @@ class COAL_DLLAPI Plane : public ShapeBase {
 
  public:
   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
+};
+
+class CustomShape : public ShapeBase {
+ public:
+  /// @brief Compute the support point of this shape in the given direction,
+  /// i.e. a point of the shape which maximizes the dot product with dir.
+  /// The output support point is expressed in the local frame of the shape
+  /// and is the "core" support: it does not account for the swept-sphere
+  /// radius (e.g. Sphere returns the origin, Capsule returns a segment
+  /// endpoint — their radii live in Coal's swept-sphere accounting).
+  /// @param[in] dir support direction; may be non-unit-length. The support
+  /// point of a convex shape is invariant to the magnitude of dir; normalize
+  /// internally if your formula requires a unit direction (as the built-in
+  /// Cylinder does for its radial component).
+  /// @param[out] support the computed support point.
+  virtual void computeShapeSupport(const Vec3s& dir, Vec3s& support) const = 0;
+
+  /// @brief Computes the support set for shape.
+  /// This function assumes the frame of the support set has already been
+  /// computed and that this frame is expressed w.r.t the local frame of the
+  /// shape (i.e. the local frame of the shape is the WORLD frame of the support
+  /// set). The support direction used to compute the support set is the
+  /// positive z-axis if the support set has the DEFAULT direction; negative
+  /// z-axis if it has the INVERTED direction. (In short, a shape's support set
+  /// is has the DEFAULT direction if the shape is the first shape in a
+  /// collision pair. It has the INVERTED direction if the shape is the second
+  /// one in the collision pair).
+  /// @param[in/out] support_set of shape. It should be filled with
+  /// @see SupportSet::addPoint method and support direction can be retrived
+  /// with
+  /// @see SupportSet::getNormal method. It should be filled with an
+  /// approximation of the set {argmax_{v in shape} v.dot(dir)}, where dir is
+  /// the support set's support direction. The support set is a plane passing by
+  /// the origin of the support set frame and supported by the direction dir. As
+  /// a consequence, any point added to the set is automatically projected onto
+  /// this plane.
+  /// @param[in] with_swept_sphere If true, swept sphere radius should be added
+  /// to all points in support_set.
+  /// @param[in] num_sampled_supports is only used for shapes with smooth
+  /// non-strictly convex bases like cones and cylinders (their bases are
+  /// circles). In such a case, if the support direction points to their base,
+  /// we have to choose which points we want to add to the set. This is not
+  /// needed for boxes or ConvexBase for example. Indeed, because their support
+  /// sets are always polygons, we can characterize the entire support set with
+  /// the vertices of the polygon.
+  /// @param[in] tol given a point v on the shape, if
+  /// `max_{p in shape}(p.dot(dir)) - v.dot(dir) <= tol`, where dir is the set's
+  /// support direction, then v is added to the support set.
+  /// Otherwise said, if a point p of the shape is at a distance `tol` from the
+  /// support plane, it is added to the set. Thus, `tol` can be seen as the
+  /// "thickness" of the support plane.
+  virtual void computeShapeSupportSet(SupportSet& support_set,
+                                      bool with_swept_sphere,
+                                      size_t num_sampled_supports = 6,
+                                      Scalar tol = Scalar(1e-3)) const = 0;
+
+  /// Compute the minimal distance between the CustomShape and a plane
+  /// @param self_tf Current CustomShape pose
+  /// @param plane Plane parameters
+  /// @param plane_tf Plane pose
+  /// @param self_p Closest (or most penetrating) point on the CustomShape
+  /// (world frame)
+  /// @param plane_p Closest (or most penetrating) point on the plane (world
+  /// frame)
+  /// @param normal Normal pointing from CustomShape to the plane (world frame)
+  /// @return The distance between the two objects (negative if penetration)
+  virtual Scalar computePlaneDistance(const Transform3s& self_tf,
+                                      const Plane* plane,
+                                      const Transform3s& plane_tf,
+                                      Vec3s& self_p, Vec3s& plane_p,
+                                      Vec3s& normal) const = 0;
+  /// Compute the minimal distance between the CustomShape and a plane
+  /// @param self_tf Current CustomShape pose
+  /// @param halfspace Halfspace parameters
+  /// @param halfspace_tf Halfspace pose
+  /// @param self_p Closest (or most penetrating) point on the CustomShape
+  /// (world frame)
+  /// @param halfspace_p Closest (or most penetrating) point on the halfspace
+  /// (world frame)
+  /// @param normal Normal pointing from CustomShape to the halfspace (world
+  /// frame)
+  /// @return The distance between the two objects (negative if penetration)
+  virtual Scalar computeHalfspaceDistance(const Transform3s& self_tf,
+                                          const Halfspace* halfspace,
+                                          const Transform3s& halfspace_tf,
+                                          Vec3s& self_p, Vec3s& halfspace_p,
+                                          Vec3s& normal) const = 0;
+
+  /// @brief Whether the Nesterov normalize heuristic should be used
+  /// for this shape in GJK.
+  virtual bool needNesterovNormalizeHeuristic() const { return false; }
+
+  NODE_TYPE getNodeType() const override { return GEOM_CUSTOM; }
 };
 
 /** @} */  // end of Geometric_Shapes

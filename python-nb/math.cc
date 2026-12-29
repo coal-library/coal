@@ -113,4 +113,8 @@ void exposeMaths(nb::module_& m) {
   nb::bind_vector<std::vector<Vec3s>>(m, "StdVec_Vec3s")
       .def(python::v2::CopyableVisitor<std::vector<Vec3s>>())
       .def(python::v2::PickleVisitor<std::vector<Vec3s>>());
+
+  nb::bind_vector<std::vector<Vec2s>>(m, "StdVec_Vec2s")
+      .def(python::v2::CopyableVisitor<std::vector<Vec2s>>())
+      .def(python::v2::PickleVisitor<std::vector<Vec2s>>());
 }

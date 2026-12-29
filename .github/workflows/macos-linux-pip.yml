@@ -32,7 +32,7 @@ env:
 jobs:
   coal-pip:
     name: "CI on ${{ matrix.os }} ${{ matrix.container }} / py ${{ matrix.python-version }} with pip"
-    runs-on: "${{ matrix.os }}-latest"
+    runs-on: "${{ matrix.os }}"
     # empty string -> no container (macOS)
     container: ${{ matrix.container }}
 
@@ -52,7 +52,7 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates curl git tar xz-utils build-essential cmake pkg-config
+            ca-certificates curl git tar xz-utils build-essential cmake pkg-config zlib1g-dev
       - uses: actions/checkout@v7
         with:
           submodules: 'true'

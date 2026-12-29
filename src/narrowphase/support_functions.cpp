@@ -48,9 +48,9 @@ namespace details {
                                    support, hint, support_data)
 
 template <int _SupportOptions>
-Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint) {
+Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint,
+                 ShapeSupportData& support_data) {
   Vec3s support;
-  ShapeSupportData support_data;
   switch (shape->getNodeType()) {
     case GEOM_TRIANGLE:
       CALL_GET_SHAPE_SUPPORT(TriangleP);
@@ -79,22 +79,31 @@ Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint) {
     case GEOM_CONVEX32:
       CALL_GET_SHAPE_SUPPORT(ConvexBaseTpl<Triangle32::IndexType>);
       break;
+    case GEOM_CUSTOM:
+      CALL_GET_SHAPE_SUPPORT(CustomShape);
+      break;
     case GEOM_PLANE:
     case GEOM_HALFSPACE:
     default:
       support.setZero();
-      ;  // nothing
   }
 
   return support;
+}
+
+template <int _SupportOptions>
+Vec3s getSupport(const ShapeBase* shape, const Vec3s& dir, int& hint) {
+  ShapeSupportData support_data;
+  return getSupport<_SupportOptions>(shape, dir, hint, support_data);
 }
 #undef CALL_GET_SHAPE_SUPPORT
 
 // Explicit instantiation
 // clang-format off
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::NoSweptSphere>(const ShapeBase*, const Vec3s&, int&);
-
 template COAL_DLLAPI Vec3s getSupport<SupportOptions::WithSweptSphere>(const ShapeBase*, const Vec3s&, int&);
+template COAL_DLLAPI Vec3s getSupport<SupportOptions::NoSweptSphere>(const ShapeBase*, const Vec3s&, int&, ShapeSupportData&);
+template COAL_DLLAPI Vec3s getSupport<SupportOptions::WithSweptSphere>(const ShapeBase*, const Vec3s&, int&, ShapeSupportData&);
 // clang-format on
 
 // ============================================================================
@@ -377,7 +386,7 @@ void getShapeSupportLog(const ConvexBaseTpl<IndexType>* convex,
   support = pts[static_cast<size_t>(hint)];
 
   if (_SupportOptions == SupportOptions::WithSweptSphere) {
-    support += convex->getSweptSphereRadius() * dir.normalized();
+    support += convex->getSweptSphereRadius() * dir_normalized;
   }
 }
 
@@ -450,6 +459,17 @@ getShapeSupportTplInstantiation(LargeConvex<Triangle16::IndexType>);
 getShapeSupportTplInstantiation(LargeConvex<Triangle32::IndexType>);
 
 // ============================================================================
+template <int _SupportOptions>
+void getShapeSupport(const CustomShape* shape, const Vec3s& dir, Vec3s& support,
+                     int& /*unused*/, ShapeSupportData& /*unused*/) {
+  shape->computeShapeSupport(dir, support);
+  if (_SupportOptions == SupportOptions::WithSweptSphere) {
+    support += shape->getSweptSphereRadius() * dir.normalized();
+  }
+}
+getShapeSupportTplInstantiation(CustomShape);
+
+// ============================================================================
 #define CALL_GET_SHAPE_SUPPORT_SET(ShapeType)                               \
   getShapeSupportSet<_SupportOptions>(static_cast<const ShapeType*>(shape), \
                                       support_set, hint, support_data,      \
@@ -489,10 +509,14 @@ void getSupportSet(const ShapeBase* shape, SupportSet& support_set, int& hint,
       break;
     case GEOM_PLANE:
     case GEOM_HALFSPACE:
+      break;
+    case GEOM_CUSTOM:
+      CALL_GET_SHAPE_SUPPORT_SET(CustomShape);
+      break;
     default:;  // nothing
   }
 }
-#undef CALL_GET_SHAPE_SUPPORT
+#undef CALL_GET_SHAPE_SUPPORT_SET
 
 // Explicit instantiation
 // clang-format off
@@ -960,6 +984,17 @@ void getShapeSupportSet(const LargeConvex<IndexType>* convex,
 }
 getShapeSupportSetTplInstantiation(LargeConvex<Triangle16::IndexType>);
 getShapeSupportSetTplInstantiation(LargeConvex<Triangle32::IndexType>);
+
+// ============================================================================
+template <int _SupportOptions>
+void getShapeSupportSet(const CustomShape* shape, SupportSet& support_set,
+                        int& /*unused*/, ShapeSupportData& /*unused*/,
+                        size_t num_sampled_supports, Scalar tol) {
+  shape->computeShapeSupportSet(
+      support_set, _SupportOptions == SupportOptions::WithSweptSphere,
+      num_sampled_supports, tol);
+}
+getShapeSupportSetTplInstantiation(CustomShape);
 
 // ============================================================================
 COAL_DLLAPI void computeSupportSetConvexHull(const std::vector<Vec2s>& cloud,
