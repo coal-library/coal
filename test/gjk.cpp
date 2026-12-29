@@ -36,6 +36,7 @@
 
 #define BOOST_TEST_MODULE COAL_GJK
 #include <time.h>
+#include <boost/math/constants/constants.hpp>
 #include <boost/test/included/unit_test.hpp>
 
 #include <Eigen/Geometry>
@@ -43,6 +44,7 @@
 #include "coal/shape/geometric_shapes.h"
 #include "coal/internal/tools.h"
 #include "coal/internal/shape_shape_func.h"
+#include "coal/collision.h"
 
 #include "utility.h"
 
@@ -490,6 +492,55 @@ BOOST_AUTO_TEST_CASE(triangle_capsule) {
   // GJK + Nesterov accleration + EPA -> collision
   test_gjk_triangle_capsule(Vec3s(Scalar(-0.5), Scalar(-0.01), 0), true, true,
                             Vec3s(0, 1, 0), Vec3s(Scalar(0.5), 0, 0));
+}
+
+BOOST_AUTO_TEST_CASE(momentum_cancels_support_direction) {
+  using namespace coal;
+  // Two identical shapes overlapping by half their width, one turned by a
+  // quarter around z. The first support point is opposite to the initial guess,
+  // so the momentum mixes two opposite vectors of the same length and what is
+  // left as support direction is rounding noise, about 4e-17 long. The support
+  // functions treat such components as zero and return a point inside the
+  // shape, which GJK took for a separating direction 0.05 away.
+  const Scalar width = Scalar(0.1);
+  Box box(width, width, width);
+  Cone cone(width / 2, width);
+
+  const Transform3s tf0(
+      Eigen::AngleAxis<Scalar>(boost::math::constants::half_pi<Scalar>(),
+                               Vec3s::UnitZ())
+          .toRotationMatrix(),
+      Vec3s(-1, 0, 0));
+  const Transform3s tf1(Vec3s(-1 - width / 2, 0, 0));
+
+  CollisionRequest request(CONTACT, 1);
+  request.gjk_initial_guess = GJKInitialGuess::BoundingVolumeGuess;
+  const Scalar no_bound = request.distance_upper_bound;
+
+  for (ShapeBase* shape : std::initializer_list<ShapeBase*>{&box, &cone}) {
+    shape->computeLocalAABB();
+    // With the second bound, GJK stops as soon as it finds the shapes apart.
+    for (Scalar bound : {no_bound, request.gjk_tolerance}) {
+      request.distance_upper_bound = bound;
+
+      request.gjk_variant = GJKVariant::DefaultGJK;
+      CollisionResult expected;
+      collide(shape, tf0, shape, tf1, request, expected);
+      BOOST_REQUIRE(expected.isCollision());
+
+      for (GJKVariant variant :
+           {GJKVariant::PolyakAcceleration, GJKVariant::NesterovAcceleration}) {
+        request.gjk_variant = variant;
+        CollisionResult result;
+        collide(shape, tf0, shape, tf1, request, result);
+        BOOST_CHECK(result.isCollision());
+        if (!result.isCollision()) continue;
+        BOOST_CHECK_SMALL(result.getContact(0).penetration_depth -
+                              expected.getContact(0).penetration_depth,
+                          request.epa_tolerance);
+      }
+    }
+  }
 }
 
 BOOST_AUTO_TEST_CASE(epa_copy) {

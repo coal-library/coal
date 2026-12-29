@@ -284,6 +284,16 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
         COAL_THROW_PRETTY("Invalid momentum variant.", std::logic_error);
     }
 
+    // Momentum can cancel the previous direction and the ray: what is left is
+    // rounding noise, too short for the support functions, which treat small
+    // components as zero and then return a point inside the shape. Check B
+    // would take it for a separating direction.
+    if (current_gjk_variant != DefaultGJK && dir.norm() < tolerance) {
+      dir = ray;
+      current_gjk_variant = DefaultGJK;  // move back to classic GJK
+      iterations_momentum_stop = iterations;
+    }
+
     // see below, ray points away from origin
     appendVertex(curr_simplex, -dir, support_hint);
 
