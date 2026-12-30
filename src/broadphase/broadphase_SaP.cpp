@@ -296,129 +296,74 @@ void SaPCollisionManager::update_(SaPAABB* updated_aabb) {
   const Vec3s& new_min = current_aabb.min_;
   const Vec3s& new_max = current_aabb.max_;
 
-  for (int coord = 0; coord < 3; ++coord) {
-    int direction;  // -1 reverse, 0 nochange, 1 forward
-    EndPoint* temp;
+  // Move an endpoint to its new place in the sorted list of the given axis, and
+  // call `on_cross` for each endpoint of the other objects it moves past.
+  // When the interval grows, endpoints with the same value are passed too,
+  // since AABBs which only touch each other do overlap.
+  const auto move = [&](EndPoint* endpoint, int coord, Scalar value, bool grow,
+                        const auto& on_cross) {
+    const bool backward = value < endpoint->getVal(coord);
+    EndPoint* prev = endpoint->prev[coord];
+    EndPoint* next = endpoint->next[coord];
 
-    if (current->lo->getVal(coord) > new_min[coord])
-      direction = -1;
-    else if (current->lo->getVal(coord) < new_min[coord])
-      direction = 1;
-    else
-      direction = 0;
+    // Take the endpoint out of the list.
+    (prev ? prev->next[coord] : elist[coord]) = next;
+    if (next) next->prev[coord] = prev;
 
-    if (direction == -1) {
-      // first update the "lo" endpoint of the interval
-      if (current->lo->prev[coord] != nullptr) {
-        temp = current->lo->prev[coord];
-        while ((temp != nullptr) && (temp->getVal(coord) > new_min[coord])) {
-          if (temp->minmax == 1)
-            if (temp->aabb->cached.overlap(current_aabb))
-              addToOverlapPairs(SaPPair(temp->aabb->obj, current->obj));
-          temp = temp->prev[coord];
-        }
-
-        if (temp == nullptr) {
-          current->lo->prev[coord]->next[coord] = current->lo->next[coord];
-          current->lo->next[coord]->prev[coord] = current->lo->prev[coord];
-          current->lo->prev[coord] = nullptr;
-          current->lo->next[coord] = elist[coord];
-          elist[coord]->prev[coord] = current->lo;
-          elist[coord] = current->lo;
-        } else {
-          current->lo->prev[coord]->next[coord] = current->lo->next[coord];
-          current->lo->next[coord]->prev[coord] = current->lo->prev[coord];
-          current->lo->prev[coord] = temp;
-          current->lo->next[coord] = temp->next[coord];
-          temp->next[coord]->prev[coord] = current->lo;
-          temp->next[coord] = current->lo;
-        }
+    // Find the endpoints it now lies between.
+    if (backward) {
+      while (prev && (prev->getVal(coord) > value ||
+                      (grow && prev->getVal(coord) == value))) {
+        if (prev->aabb != current) on_cross(prev);
+        next = prev;
+        prev = prev->prev[coord];
       }
-
-      // Update the value of the lower bound along axis coord
-      current->lo->getVal(coord) = new_min[coord];
-
-      // update hi end point
-      if (current->hi->prev[coord] != nullptr) {
-        temp = current->hi->prev[coord];
-
-        while ((temp != nullptr) && (temp->getVal(coord) > new_max[coord])) {
-          if ((temp->minmax == 0) &&
-              (temp->aabb->cached.overlap(current->cached)))
-            removeFromOverlapPairs(SaPPair(temp->aabb->obj, current->obj));
-          temp = temp->prev[coord];
-        }
-
-        current->hi->prev[coord]->next[coord] = current->hi->next[coord];
-        if (current->hi->next[coord] != nullptr)
-          current->hi->next[coord]->prev[coord] = current->hi->prev[coord];
-        current->hi->prev[coord] = temp;  // Wrong line
-        current->hi->next[coord] = temp->next[coord];
-        if (temp->next[coord] != nullptr)
-          temp->next[coord]->prev[coord] = current->hi;
-        temp->next[coord] = current->hi;
-
-        current->hi->getVal(coord) = new_max[coord];
-      }
-
-      current->hi->getVal(coord) = new_max[coord];
-    } else if (direction == 1) {
-      // here, we first update the "hi" endpoint.
-      if (current->hi->next[coord] != nullptr) {
-        temp = current->hi->next[coord];
-        while ((temp->next[coord] != nullptr) &&
-               (temp->getVal(coord) < new_max[coord])) {
-          if (temp->minmax == 0)
-            if (temp->aabb->cached.overlap(current_aabb))
-              addToOverlapPairs(SaPPair(temp->aabb->obj, current->obj));
-          temp = temp->next[coord];
-        }
-
-        if (temp->getVal(coord) < new_max[coord]) {
-          current->hi->prev[coord]->next[coord] = current->hi->next[coord];
-          current->hi->next[coord]->prev[coord] = current->hi->prev[coord];
-          current->hi->prev[coord] = temp;
-          current->hi->next[coord] = nullptr;
-          temp->next[coord] = current->hi;
-        } else {
-          current->hi->prev[coord]->next[coord] = current->hi->next[coord];
-          current->hi->next[coord]->prev[coord] = current->hi->prev[coord];
-          current->hi->prev[coord] = temp->prev[coord];
-          current->hi->next[coord] = temp;
-          temp->prev[coord]->next[coord] = current->hi;
-          temp->prev[coord] = current->hi;
-        }
-      }
-
-      current->hi->getVal(coord) = new_max[coord];
-
-      // then, update the "lo" endpoint of the interval.
-      if (current->lo->next[coord] != nullptr) {
-        temp = current->lo->next[coord];
-
-        while ((temp->next[coord] != nullptr) &&
-               (temp->getVal(coord) < new_min[coord])) {
-          if ((temp->minmax == 1) &&
-              (temp->aabb->cached.overlap(current->cached)))
-            removeFromOverlapPairs(SaPPair(temp->aabb->obj, current->obj));
-          temp = temp->next[coord];
-        }
-
-        if (current->lo->prev[coord] != nullptr)
-          current->lo->prev[coord]->next[coord] = current->lo->next[coord];
-        else
-          elist[coord] = current->lo->next[coord];
-        current->lo->next[coord]->prev[coord] = current->lo->prev[coord];
-        current->lo->prev[coord] = temp->prev[coord];
-        current->lo->next[coord] = temp;
-        if (temp->prev[coord] != nullptr)
-          temp->prev[coord]->next[coord] = current->lo;
-        else
-          elist[coord] = current->lo;
-        temp->prev[coord] = current->lo;
-        current->lo->getVal(coord) = new_min[coord];
+    } else {
+      while (next && (next->getVal(coord) < value ||
+                      (grow && next->getVal(coord) == value))) {
+        if (next->aabb != current) on_cross(next);
+        prev = next;
+        next = next->next[coord];
       }
     }
+
+    // Put it back there.
+    endpoint->prev[coord] = prev;
+    endpoint->next[coord] = next;
+    (prev ? prev->next[coord] : elist[coord]) = endpoint;
+    if (next) next->prev[coord] = endpoint;
+    endpoint->getVal(coord) = value;
+  };
+
+  for (int coord = 0; coord < 3; ++coord) {
+    const auto add_pair = [&](int minmax) {
+      return [&, minmax](EndPoint* other) {
+        if (other->minmax == minmax &&
+            other->aabb->cached.overlap(current_aabb))
+          addToOverlapPairs(SaPPair(other->aabb->obj, current->obj));
+      };
+    };
+    const auto remove_pair = [&](int minmax) {
+      return [&, minmax](EndPoint* other) {
+        if (other->minmax == minmax &&
+            other->aabb->cached.overlap(current->cached))
+          removeFromOverlapPairs(SaPPair(other->aabb->obj, current->obj));
+      };
+    };
+
+    // The two endpoints may move in opposite directions, since the size of the
+    // AABB changes when the object rotates. Grow the interval before shrinking
+    // it, so that "lo" never moves past "hi".
+    const Scalar old_min = current->lo->getVal(coord);
+    const Scalar old_max = current->hi->getVal(coord);
+    if (new_min[coord] < old_min)
+      move(current->lo, coord, new_min[coord], true, add_pair(1));
+    if (new_max[coord] > old_max)
+      move(current->hi, coord, new_max[coord], true, add_pair(0));
+    if (new_min[coord] > old_min)
+      move(current->lo, coord, new_min[coord], false, remove_pair(1));
+    if (new_max[coord] < old_max)
+      move(current->hi, coord, new_max[coord], false, remove_pair(0));
   }
 }
 
