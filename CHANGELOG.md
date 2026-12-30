@@ -32,6 +32,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Improve performances ([#858](https://github.com/coal-library/coal/pull/858)):
   - Added a fast path for BVH-BVH collision queries when `request.enable_contact = false` and `request.security_margin = 0`. Typically usefull in the context of collision checking in motion planning.
   - The triangle-triangle collision queries are now specialized and don't use the GJK+EPA solver .
+- Add `GEOM_CUSTOM` node type for user-defined shapes ([#822](https://github.com/coal-library/coal/pull/822))
+  - Inherit from `CustomShape` and define virtual methods
+  - [C++ example](./test/custom_shape.cpp)
+  - [Python example](./test/python_unit/custom_shape.py) (nanobind only)
 
 ### Removed
 - Remove direct dependency to ([#744](https://github.com/coal-library/coal/pull/744)):
